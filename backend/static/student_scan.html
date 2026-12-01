@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Presensi Mandiri Mahasiswa UNPAM</title>
+  <link rel="icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="shortcut icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="apple-touch-icon" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      background-color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .safe-area-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    button { -webkit-tap-highlight-color: transparent; }
+    @supports (-webkit-touch-callout: none) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-[#F8FAFC] flex flex-col justify-between text-slate-800 font-sans overflow-x-hidden">
+  <!-- HEADER UNPAM -->
+  <div class="w-full bg-blue-600 text-white py-3 sm:py-3.5 px-4 sm:px-6 border-b border-blue-700 shadow-md">
+    <div class="max-w-md mx-auto flex items-center space-x-3 min-w-0">
+      <img src="/static/images/Logo_Unpam-removebg-preview.png" alt="Logo UNPAM" class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 drop-shadow-xs">
+      <div class="min-w-0">
+        <h1 class="text-sm font-bold tracking-wide uppercase truncate">Universitas Pamulang</h1>
+        <p class="text-[11px] text-blue-100 font-medium leading-tight">Portal Presensi &amp; Verifikasi GPS + KTM Mahasiswa</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CARD CONTAINER -->
+  <div class="max-w-md w-full mx-auto p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 flex-1 flex flex-col justify-center">
+
+    <!-- MEETING SESSION INFO CARD -->
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-2 text-slate-800">
+      <div class="flex items-center justify-between gap-2">
+        <span id="sessionStatusBadge" class="text-[10px] bg-[#14532D] text-[#86EFAC] font-bold px-2.5 py-0.5 rounded-full border border-[#22C55E]/40 shrink-0">
+          Sesi Aktif
+        </span>
+        <span class="text-xs font-mono font-bold text-[#64748B] truncate">__DATE__</span>
+      </div>
+      <div class="min-w-0">
+        <h2 class="text-sm font-black text-slate-900 break-words">Pertemuan __MEETING_NO__: __TOPIC__</h2>
+        <p class="text-xs text-[#64748B] mt-0.5 break-words">__COURSE_NAME__ • Kelas __CLASS_CODE__</p>
+      </div>
+    </div>
+
+    <!-- CLOSED SESSION NOTICE (Hidden when open) -->
+    <div id="closedSessionBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 space-y-1">
+      <div id="closedBannerTitle" class="font-black text-sm text-amber-900">Sesi Presensi Ditutup</div>
+      <p id="closedBannerDesc" class="leading-relaxed">Dosen belum membuka atau telah menutup sesi Pertemuan __MEETING_NO__. Minta dosen mengaktifkan sesi terlebih dahulu sebelum memverifikasi kehadiran.</p>
+    </div>
+
+    <!-- ATTENDANCE SUBMISSION FORM -->
+    <div id="formWrapper" class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 text-slate-800">
+      <div class="text-center space-y-1">
+        <h3 class="text-base font-black text-slate-900">Verifikasi Kehadiran Mahasiswa</h3>
+        <p class="text-xs text-[#64748B]">Wajib menyalakan GPS perangkat dan memotret KTM fisik Anda</p>
+      </div>
+
+      <div id="formSection" class="space-y-4 text-left text-xs">
+        <!-- 1. Status GPS Geofence -->
+        <div id="gpsStatusBox" class="rounded-xl p-3.5 border border-blue-200 bg-blue-50/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-slate-800">1. Lokasi GPS Perangkat</span>
+            <span id="gpsRequirementBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 shrink-0">Wajib Aktif</span>
+          </div>
+          <p id="gpsStatusText" class="text-[11px] text-slate-700 leading-snug break-words">Mengambil titik lokasi GPS perangkat...</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span id="gpsCoordsText" class="text-[10px] font-mono text-slate-500 break-all">Koordinat: menunggu...</span>
+            <button type="button" onclick="requestStudentGps()" id="btnRefreshGps" class="bg-white hover:bg-slate-100 text-blue-700 font-bold px-3 py-1.5 rounded-lg border border-blue-200 text-[11px] transition cursor-pointer shrink-0">
+              Perbarui GPS
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Input NIM -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">2. Nomor Induk Mahasiswa (NIM):</label>
+          <input type="text" id="nimInput" inputmode="numeric" pattern="[0-9]*" placeholder="Masukkan 12 digit NIM Anda..." maxlength="12"
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-base font-mono text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white text-center tracking-widest font-bold">
+        </div>
+
+        <!-- 3. Foto KTM Fisik (Kamera Langsung / Capture) -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block font-bold text-slate-700">3. Foto Kartu Tanda Mahasiswa (KTM):</label>
+            <button type="button" onclick="toggleLiveKtmCamera()" id="btnLiveCamToggle" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-lg border border-blue-200 transition cursor-pointer shrink-0">
+              Buka Kamera Langsung
+            </button>
+          </div>
+
+          <!-- Live Rear Camera Viewfinder -->
+          <div id="liveCameraBox" class="hidden rounded-xl overflow-hidden border-2 border-blue-500 bg-slate-900 space-y-2 p-2">
+            <div class="relative aspect-[85.6/53.98] w-full rounded-lg overflow-hidden bg-black">
+              <video id="mobileKtmVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <div class="absolute inset-3 border-2 border-emerald-400/80 rounded-lg pointer-events-none"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="stopLiveKtmCamera()" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">
+                Batal
+              </button>
+              <button type="button" onclick="snapLiveKtmPhoto()" class="flex-1 min-h-[44px] py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">
+                Jepret Foto KTM Sekarang
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="ktmFileInput" accept="image/*" capture="environment" onchange="previewKtmImage(this)" class="hidden">
+
+          <div onclick="document.getElementById('ktmFileInput').click()" class="border-2 border-dashed border-blue-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/70 rounded-xl p-4 text-center cursor-pointer transition space-y-2 text-slate-700">
+            <div class="w-10 h-10 rounded-full bg-blue-100 text-[#1e40af] mx-auto flex items-center justify-center font-bold">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <span id="uploadLabelText" class="font-bold text-blue-700 block text-xs">Ambil Foto / Pilih Gambar KTM</span>
+              <span class="text-[11px] text-slate-500">Pastikan QR Code atau NIM &amp; Nama pada KTM tampak jelas</span>
+            </div>
+          </div>
+
+          <!-- Thumbnail preview container -->
+          <div id="previewContainer" class="hidden mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
+            <img id="imagePreviewEl" src="" alt="Preview KTM" class="w-16 h-12 object-cover rounded-lg border border-slate-300 shrink-0">
+            <div class="flex-1 min-w-0 truncate">
+              <span id="fileNameLabel" class="font-bold text-slate-800 text-[11px] block truncate">ktm_foto.jpg</span>
+              <span id="captureSourceLabel" class="text-[10px] text-emerald-700 font-semibold block">Foto siap diverifikasi</span>
+            </div>
+            <button type="button" onclick="document.getElementById('ktmFileInput').click()" class="text-xs text-[#1e40af] font-bold px-2 py-1 hover:underline cursor-pointer shrink-0">
+              Ganti
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Submit Button -->
+        <button onclick="submitAttendanceWithKtm()" id="btnSubmit"
+          class="w-full min-h-[48px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-md flex items-center justify-center space-x-2 cursor-pointer">
+          <span>Kirim &amp; Verifikasi Presensi</span>
+        </button>
+      </div>
+
+      <!-- Result Card -->
+      <div id="resultBox" class="hidden rounded-xl p-4 text-left text-xs space-y-2 border"></div>
+    </div>
+  </div>
+
+  <div class="text-center py-4 px-4 safe-area-pb text-slate-400 text-xs border-t border-slate-100">
+    &copy; 2026 ACAD Assistant • Universitas Pamulang Kelas __CLASS_CODE__
+  </div>
+
+  <script>
+    const PORTAL_CFG = __PORTAL_CONFIG_JSON__;
+    let studentGps = { lat: null, lng: null, accuracy: null, error: null };
+    let capturedFileBlob = null;
+    let captureSource = "file_camera";
+    let mobileKtmStream = null;
+
+    function calcHaversineMeters(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180.0;
+      const rEarth = 6371000.0;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      return rEarth * c;
+    }
+
+    function updateGpsUi() {
+      const box = document.getElementById("gpsStatusBox");
+      const badge = document.getElementById("gpsRequirementBadge");
+      const text = document.getElementById("gpsStatusText");
+      const coords = document.getElementById("gpsCoordsText");
+
+      if (!PORTAL_CFG.gps_required) {
+        box.className = "rounded-xl p-3.5 border border-slate-200 bg-slate-50 space-y-2";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700";
+        badge.textContent = "Fleksibel";
+        if (studentGps.lat !== null) {
+          text.textContent = "Lokasi GPS perangkat terdeteksi (tidak dibatasi radius kelas).";
+          coords.textContent = `Koordinat: ${studentGps.lat.toFixed(5)}, ${studentGps.lng.toFixed(5)} (±${Math.round(studentGps.accuracy || 0)} m)`;
+        } else {
+          text.textContent = "Dosen menonaktifkan kewajiban GPS pada sesi ini.";
+          coords.textContent = "Koordinat: bebas lokasi";
+        }
+        return;
+      }
+
+      if (studentGps.lat !== null && studentGps.lng !== null) {
+        coords.textContent = `Koordinat: ${studentGps.lat.toFixed(5)}, ${studentGps.lng.toFixed(5)} (±${Math.round(studentGps.accuracy || 0)} m)`;
+        if (PORTAL_CFG.gps_lat !== null && PORTAL_CFG.gps_lng !== null) {
+          const dist = calcHaversineMeters(studentGps.lat, studentGps.lng, PORTAL_CFG.gps_lat, PORTAL_CFG.gps_lng);
+          const rad = Number(PORTAL_CFG.gps_radius_m || 150);
+          if (dist <= rad) {
+            box.className = "rounded-xl p-3.5 border border-emerald-300 bg-emerald-50 space-y-2";
+            badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+            badge.textContent = "Dalam Radius";
+            text.textContent = `Posisi valid: berjarak ${Math.round(dist)} m dari ruang kelas (batas ${rad} m).`;
+          } else {
+            box.className = "rounded-xl p-3.5 border border-rose-300 bg-rose-50 space-y-2";
+            badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+            badge.textContent = "Di Luar Area";
+            text.textContent = `Jarak Anda ${Math.round(dist)} m dari kelas (maksimal ${rad} m). Dekati ruang kelas lalu tekan Perbarui GPS.`;
+          }
+        } else {
+          box.className = "rounded-xl p-3.5 border border-emerald-300 bg-emerald-50 space-y-2";
+          badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+          badge.textContent = "GPS Aktif";
+          text.textContent = "Lokasi GPS perangkat aktif dan siap dikirim bersama foto KTM.";
+        }
+      } else if (studentGps.error) {
+        box.className = "rounded-xl p-3.5 border border-rose-300 bg-rose-50 space-y-2";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+        badge.textContent = "GPS Ditolak";
+        text.textContent = studentGps.error;
+        coords.textContent = "Koordinat: belum tersedia";
+      }
+    }
+
+    function requestStudentGps() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+          studentGps = { lat: null, lng: null, accuracy: null, error: "Perangkat/browser tidak mendukung Geolocation GPS." };
+          updateGpsUi();
+          resolve(false);
+          return;
+        }
+        const btn = document.getElementById("btnRefreshGps");
+        if (btn) { btn.disabled = true; btn.textContent = "Mengambil..."; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            studentGps = {
+              lat: Number(pos.coords.latitude),
+              lng: Number(pos.coords.longitude),
+              accuracy: Number(pos.coords.accuracy || 0),
+              error: null,
+            };
+            if (btn) { btn.disabled = false; btn.textContent = "Perbarui GPS"; }
+            updateGpsUi();
+            resolve(true);
+          },
+          (err) => {
+            const msg = err.code === 1
+              ? "Izin lokasi ditolak. Aktifkan GPS perangkat dan izinkan akses lokasi pada browser Anda."
+              : "Gagal mengambil koordinat GPS. Nyalakan GPS perangkat lalu tekan Perbarui GPS.";
+            studentGps = { lat: null, lng: null, accuracy: null, error: msg };
+            if (btn) { btn.disabled = false; btn.textContent = "Perbarui GPS"; }
+            updateGpsUi();
+            resolve(false);
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+    }
+
+    async function toggleLiveKtmCamera() {
+      if (mobileKtmStream) {
+        stopLiveKtmCamera();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Browser tidak mendukung kamera langsung. Gunakan tombol Ambil Foto / Pilih Gambar KTM.");
+        return;
+      }
+      try {
+        mobileKtmStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+        const video = document.getElementById("mobileKtmVideo");
+        video.srcObject = mobileKtmStream;
+        document.getElementById("liveCameraBox").classList.remove("hidden");
+        document.getElementById("btnLiveCamToggle").textContent = "Tutup Kamera";
+      } catch (err) {
+        alert("Tidak dapat membuka kamera langsung: " + err.message + ". Gunakan tombol Ambil Foto / Pilih Gambar KTM.");
+      }
+    }
+
+    function stopLiveKtmCamera() {
+      if (mobileKtmStream) {
+        mobileKtmStream.getTracks().forEach((t) => t.stop());
+        mobileKtmStream = null;
+      }
+      const video = document.getElementById("mobileKtmVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("liveCameraBox").classList.add("hidden");
+      document.getElementById("btnLiveCamToggle").textContent = "Buka Kamera Langsung";
+    }
+
+    function snapLiveKtmPhoto() {
+      const video = document.getElementById("mobileKtmVideo");
+      if (!video || !video.videoWidth) return;
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const maxDim = Math.max(vw, vh);
+      const scale = maxDim > 1280 ? 1280 / maxDim : 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(vw * scale));
+      canvas.height = Math.max(1, Math.round(vh * scale));
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.90);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        capturedFileBlob = new File([blob], "ktm_live_capture.jpg", { type: "image/jpeg" });
+        captureSource = "live_camera";
+        document.getElementById("imagePreviewEl").src = dataUrl;
+        document.getElementById("fileNameLabel").textContent = "ktm_live_capture.jpg";
+        document.getElementById("captureSourceLabel").textContent = "Jepretan kamera langsung siap diverifikasi";
+        document.getElementById("previewContainer").classList.remove("hidden");
+        document.getElementById("uploadLabelText").textContent = "Ubah Foto KTM";
+        stopLiveKtmCamera();
+      }, "image/jpeg", 0.90);
+    }
+
+    function previewKtmImage(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        capturedFileBlob = null;
+        captureSource = "file_camera";
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById("imagePreviewEl").src = e.target.result;
+          document.getElementById("fileNameLabel").textContent = file.name;
+          document.getElementById("captureSourceLabel").textContent = "Foto KTM siap diverifikasi";
+          document.getElementById("previewContainer").classList.remove("hidden");
+          document.getElementById("uploadLabelText").textContent = "Ubah Foto KTM";
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function submitAttendanceWithKtm() {
+      const nim = document.getElementById("nimInput").value.trim();
+      const fileInput = document.getElementById("ktmFileInput");
+      const ktmFile = capturedFileBlob || (fileInput.files && fileInput.files[0]);
+      const resBox = document.getElementById("resultBox");
+      const btn = document.getElementById("btnSubmit");
+
+      if (!nim || nim.length < 10) {
+        alert("Silakan masukkan 10-12 digit NIM Anda terlebih dahulu.");
+        return;
+      }
+
+      if (PORTAL_CFG.gps_required && (studentGps.lat === null || studentGps.lng === null)) {
+        const okGps = await requestStudentGps();
+        if (!okGps) {
+          alert("Lokasi GPS wajib diaktifkan untuk mencegah titip absen. Izinkan akses lokasi lalu coba lagi.");
+          return;
+        }
+      }
+
+      if (!ktmFile) {
+        alert("Silakan ambil atau pilih foto kartu fisik KTM Anda!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="inline-block animate-pulse">Memverifikasi GPS &amp; Foto KTM...</span>';
+      resBox.classList.add("hidden");
+
+      try {
+        const formData = new FormData();
+        formData.append("token", "__TOKEN__");
+        formData.append("student_nim", nim);
+        formData.append("ktm_file", ktmFile);
+        formData.append("capture_source", captureSource);
+        if (studentGps.lat !== null && studentGps.lng !== null) {
+          formData.append("student_lat", String(studentGps.lat));
+          formData.append("student_lng", String(studentGps.lng));
+          if (studentGps.accuracy !== null) {
+            formData.append("gps_accuracy_m", String(studentGps.accuracy));
+          }
+        }
+
+        const res = await fetch("/api/attendance/student-verify-upload", {
+          method: "POST",
+          body: formData
+        });
+        const json = await res.json();
+        resBox.classList.remove("hidden");
+
+        if (res.ok && json.success) {
+          const gpsLine = json.gps && json.gps.distance_m !== null && json.gps.distance_m !== undefined
+            ? `<div>Jarak GPS ke Kelas: <strong>${Math.round(json.gps.distance_m)} m</strong> (batas ${json.gps.radius_m} m)</div>`
+            : (json.gps && json.gps.verified ? '<div>Status GPS: <strong>Aktif &amp; Terverifikasi</strong></div>' : '');
+
+          resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-emerald-50 border-emerald-300 text-emerald-900";
+          resBox.innerHTML =
+            '<div class="font-bold text-sm text-emerald-800">PRESENSI BERHASIL DIVERIFIKASI</div>' +
+            '<div class="pt-1 space-y-1">' +
+              '<div>Nama Mahasiswa: <strong>' + (json.student ? json.student.name : "-") + '</strong></div>' +
+              '<div>NIM: <strong class="font-mono text-[#1e40af]">' + nim + '</strong></div>' +
+              '<div>Metode: <strong>' + (json.student ? json.student.method : "Foto KTM + GPS") + '</strong></div>' +
+              gpsLine +
+              '<div>Waktu Masuk: <strong>' + (json.student ? json.student.timestamp : "Tercatat") + ' WIB</strong></div>' +
+            '</div>' +
+            '<p class="text-[11px] text-emerald-700 mt-2 font-medium">Kehadiran Anda telah tersimpan secara sah di basis data perkuliahan.</p>';
+          document.getElementById("formSection").classList.add("hidden");
+        } else {
+          resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-rose-50 border-rose-300 text-rose-900";
+          const errMsg = json.detail || json.message || "Gagal memverifikasi presensi.";
+          resBox.innerHTML =
+            '<div class="font-bold text-sm text-rose-800">VALIDASI GAGAL</div>' +
+            '<p class="text-xs leading-relaxed">' + errMsg + '</p>';
+          btn.disabled = false;
+          btn.textContent = "Coba Lagi";
+        }
+      } catch (err) {
+        resBox.classList.remove("hidden");
+        resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-rose-50 border-rose-300 text-rose-900";
+        resBox.innerHTML = '<div class="font-bold text-rose-800">Terjadi Kesalahan: ' + err.message + "</div>";
+        btn.disabled = false;
+        btn.textContent = "Coba Lagi";
+      }
+    }
+
+    window.addEventListener("beforeunload", stopLiveKtmCamera);
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!PORTAL_CFG.session_open) {
+        document.getElementById("sessionStatusBadge").className = "text-[10px] bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full border border-amber-300";
+        document.getElementById("sessionStatusBadge").textContent = "Sesi Ditutup";
+        document.getElementById("closedSessionBanner").classList.remove("hidden");
+        document.getElementById("formWrapper").classList.add("hidden");
+        return;
+      }
+      if (PORTAL_CFG.qr_open === false) {
+        const badge = document.getElementById("sessionStatusBadge");
+        badge.className = "text-[10px] bg-rose-100 text-rose-800 font-bold px-2.5 py-0.5 rounded-full border border-rose-300";
+        badge.textContent = "Barcode Ditutup";
+        const banner = document.getElementById("closedSessionBanner");
+        banner.className = "bg-rose-50 border border-rose-300 rounded-2xl p-4 text-xs text-rose-900 space-y-1";
+        document.getElementById("closedBannerTitle").className = "font-black text-sm text-rose-900";
+        document.getElementById("closedBannerTitle").textContent = `Barcode QR Pertemuan ${PORTAL_CFG.meeting_no} Ditutup`;
+        document.getElementById("closedBannerDesc").textContent = `Dosen saat ini sedang menutup akses barcode QR untuk Pertemuan ${PORTAL_CFG.meeting_no} (${PORTAL_CFG.class_code}). Silakan hubungi dosen bila masih membutuhkan presensi.`;
+        document.getElementById("formWrapper").classList.add("hidden");
+        return;
+      }
+      requestStudentGps();
+    });
+  </script>
+</body>
+</html>

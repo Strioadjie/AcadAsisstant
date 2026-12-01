@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portal Kuis Mahasiswa - ACAD Assistant</title>
+  <link rel="icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="shortcut icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="apple-touch-icon" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              espresso: '#1D4ED8',
+              chestnut: '#2563EB',
+              caramel: '#A78D78',
+              stone: '#94A3B8',
+              oat: '#64748B',
+              vanilla: '#EFF6FF'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <script src="/static/js/lucide.min.js"></script>
+  <script>
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .safe-area-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    button { -webkit-tap-highlight-color: transparent; }
+    @supports (-webkit-touch-callout: none) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+    input, textarea, select {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #2563EB !important;
+      outline: none !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18) !important;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 min-h-[100dvh] flex flex-col antialiased overflow-x-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#1D4ED8] text-white border-b border-blue-800 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+        <img src="/static/images/Logo_Unpam-removebg-preview.png" alt="Logo UNPAM" class="w-8 h-8 sm:w-9 sm:h-9 object-contain flex-shrink-0 drop-shadow-xs">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">ACAD Assistant</h1>
+          <p class="text-[10px] sm:text-xs text-blue-100 font-medium truncate">Portal Kuis &amp; Evaluasi</p>
+        </div>
+      </div>
+      <div id="studentBadgeHeader" class="hidden items-center space-x-1.5 sm:space-x-2 bg-[#EFF6FF] border border-[#2563EB] px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs max-w-[48vw] sm:max-w-none shrink-0">
+        <i data-lucide="user-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#64748B] shrink-0"></i>
+        <span id="headerStudentName" class="font-bold text-slate-900 truncate">Mahasiswa</span>
+        <span id="headerStudentNim" class="font-mono text-[#64748B] hidden sm:inline shrink-0">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-3.5 sm:p-6 safe-area-pb flex flex-col justify-center">
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="loginScreen" class="max-w-md w-full mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-slate-800">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-[#EFF6FF] text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-200">
+          <i data-lucide="file-edit" class="w-6 h-6"></i>
+        </div>
+        <h2 id="loginQuizTitle" class="text-lg font-black text-slate-900">Memuat Informasi Kuis...</h2>
+        <p id="loginQuizTopic" class="text-xs text-slate-500 mt-1">Kode: <span id="displayQuizCode" class="font-mono font-bold text-[#2563EB]">--</span></p>
+        <p class="text-[11px] text-slate-500 mt-2">Setiap NIM hanya dapat mengerjakan 1 kali pada satu perangkat aktif.</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        
+        <!-- 1. PIN KUIS -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">PIN Sesi Kuis</label>
+          <input type="text" id="inputPin" required maxlength="6" placeholder="Masukkan PIN"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-center tracking-widest text-lg font-bold focus:border-blue-600 focus:bg-white outline-none transition text-slate-900 bg-slate-50">
+        </div>
+
+        <!-- 2. NIM INPUT -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>NIM Mahasiswa</span>
+            <span id="nimLookupStatus" class="text-[10px] text-[#64748B] font-medium"></span>
+          </label>
+          <div class="relative">
+            <input type="text" id="inputNim" required maxlength="15" oninput="handleNimLiveLookup(this.value)" placeholder="Masukkan NIM Anda"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-base focus:border-blue-600 focus:bg-white outline-none transition text-slate-900 bg-slate-50">
+            <div class="absolute right-3 top-3 text-[#64748B]">
+              <i data-lucide="credit-card" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. VERIFIED STUDENT CARD -->
+        <div id="verifiedStudentCard" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 space-y-1.5 transition">
+          <div class="flex items-center space-x-3">
+            <div id="studentAvatarInitials" class="w-10 h-10 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-sm shadow-xs border border-blue-300 shrink-0">
+              U
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center space-x-1.5">
+                <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded border border-blue-200">Terverifikasi</span>
+                <span id="verifiedClassCode" class="text-[10px] text-[#64748B] font-mono">07TPLP003</span>
+              </div>
+              <h4 id="verifiedStudentName" class="text-xs font-black text-slate-900 truncate mt-0.5">NAMA MAHASISWA</h4>
+              <p id="verifiedStudentMeta" class="text-[10px] text-[#64748B] font-mono">NIM: -- • Teknik Informatika S1</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden text-xs bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl"></div>
+
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold rounded-xl transition shadow-xs flex items-center justify-center space-x-2 text-sm cursor-pointer">
+          <span>Mulai Kuis</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. EXAM SCREEN -->
+    <div id="examScreen" class="hidden flex-col space-y-6">
+      <!-- Sticky Exam Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 sticky top-[62px] sm:top-[72px] z-30 text-slate-800">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span class="text-[11px] sm:text-xs bg-[#EFF6FF] text-[#2563EB] border border-[#94A3B8] font-bold px-2 py-0.5 rounded shrink-0" id="examQuizCode">QZ</span>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900 truncate" id="examQuizTitle">Evaluasi Perkuliahan</h3>
+          </div>
+          <p class="text-[11px] sm:text-xs text-[#64748B] mt-0.5" id="examQuizMeta">Total: 10 Soal</p>
+        </div>
+        <div class="flex items-center space-x-3 sm:space-x-4 shrink-0">
+          <div class="text-right">
+            <div class="text-[10px] uppercase font-bold text-slate-500">Progres</div>
+            <div class="text-xs font-black text-slate-900" id="progressCount">0 / 0 Soal</div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="flex items-center space-x-1.5 bg-slate-900 text-white px-3 py-1.5 rounded-lg font-mono text-sm font-bold shadow-xs">
+            <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+            <span id="countdownTimer">30:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question List Container -->
+      <div id="questionsContainer" class="space-y-6"></div>
+
+      <!-- Paper Essay Photo Upload Section (Only shown when quiz has essay questions) -->
+      <div id="essayPhotoUploadSection" class="hidden bg-white rounded-2xl text-slate-800 border-2 border-amber-300 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-black text-slate-900">Foto Lembar Jawaban Essay (Kertas)</h4>
+              <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Foto seluruh jawaban uraian Anda di kertas (pastikan Nama &amp; NIM terlihat jelas). Gambar otomatis dikompresi ringan agar cepat terkirim.</p>
+            </div>
+          </div>
+          <span id="essayPhotoStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Belum Ada Foto</span>
+        </div>
+
+        <input type="file" id="essayPaperPhotoInput" accept="image/*" class="hidden" onchange="handleEssayPhotoSelected(this)">
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="triggerEssayPhotoPicker()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-xs">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span id="essayPhotoPickerLabel">Ambil Foto / Pilih dari Galeri</span>
+          </button>
+          <button type="button" id="btnClearEssayPhoto" onclick="clearEssayPaperPhoto()" class="hidden min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Hapus Foto</span>
+          </button>
+        </div>
+
+        <div id="essayPhotoPreviewBox" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-slate-600 font-semibold">
+            <span>Pratinjau Lembar Jawaban</span>
+            <span id="essayPhotoSizeInfo" class="font-mono text-emerald-700 font-bold">0 KB</span>
+          </div>
+          <img id="essayPhotoPreviewImg" src="" alt="Pratinjau Jawaban Essay" class="max-h-72 w-full object-contain rounded-lg border border-slate-200 bg-white">
+        </div>
+      </div>
+
+      <!-- Submit Section -->
+      <div class="bg-white rounded-2xl text-slate-800 border-2 border-[#2563EB] p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-black text-slate-900">Periksa Kembali Jawaban Anda</h4>
+          <p class="text-xs text-[#64748B] mt-0.5">Pastikan seluruh butir soal telah terisi sebelum mengumpulkan.</p>
+        </div>
+        <button onclick="confirmSubmitQuiz()" id="btnSubmitExam"
+          class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-xs flex items-center justify-center space-x-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kumpulkan Jawaban</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. RESULT SCREEN -->
+    <div id="resultScreen" class="hidden max-w-xl w-full mx-auto bg-white rounded-2xl text-slate-800 border-2 border-[#2563EB] p-6 sm:p-8 shadow-sm text-center">
+      <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-black text-slate-900">Jawaban Kuis Terkirim</h2>
+      <p class="text-xs text-[#64748B] mt-1">Rekaman jawaban Anda sudah diterima.</p>
+
+      <div class="my-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center text-slate-800">
+        <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div class="text-sm font-black text-slate-900">Ringkasan Pengerjaan</div>
+        <p class="text-xs text-[#64748B] mt-1.5 max-w-md mx-auto leading-relaxed">
+          Seluruh jawaban Anda sudah masuk ke rekap kelas. Pengumuman nilai mengikuti jadwal dosen pengampu.
+        </p>
+      </div>
+
+      <div class="text-left bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs space-y-2 mb-6 text-slate-800">
+        <div class="flex flex-wrap justify-between gap-1.5"><span class="text-[#64748B]">Nama Mahasiswa:</span><strong class="text-slate-900 font-extrabold text-right" id="resStudentName">--</strong></div>
+        <div class="flex flex-wrap justify-between gap-1.5"><span class="text-[#64748B]">Nomor Induk (NIM):</span><strong class="text-blue-700 font-mono font-bold" id="resStudentNim">--</strong></div>
+        <div class="flex flex-wrap justify-between gap-1.5"><span class="text-[#64748B]">Waktu Penyerahan:</span><span class="text-[#64748B] font-mono" id="resSubmittedAt">--</span></div>
+      </div>
+
+      <div id="essayFeedbackSection" class="hidden text-left mb-6">
+        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Evaluasi Jawaban Essay:</h4>
+        <div id="essayFeedbackList" class="space-y-2"></div>
+      </div>
+
+      <div class="mb-5">
+        <a id="btnOpenStudentLeaderboard" href="#" onclick="openStudentLeaderboardPage(event)" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+          <span>Lihat Leaderboard &amp; Status Pengerjaan Kelas</span>
+        </a>
+      </div>
+
+      <div class="text-xs text-[#64748B]">
+        Terima kasih telah mengikuti evaluasi perkuliahan secara jujur dan disiplin.
+      </div>
+    </div>
+
+  </main>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 max-w-sm w-full shadow-2xl text-slate-800">
+      <div class="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mb-3 border border-blue-200">
+        <i data-lucide="help-circle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-extrabold text-slate-900">Konfirmasi Kumpulkan Kuis</h3>
+      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin mengumpulkan seluruh jawaban sekarang? Setelah dikumpulkan, <strong class="text-slate-900">jawaban tidak dapat diubah lagi</strong>.
+      </p>
+      <div class="mt-6 flex space-x-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Periksa Lagi
+        </button>
+        <button onclick="executeSubmitQuiz()" id="btnModalConfirm" class="flex-1 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs transition shadow-xs cursor-pointer">
+          Ya, Kumpulkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL CUSTOM POPUP MODAL (REPLACES BROWSER NATIVE ALERT & CONFIRM) -->
+  <div id="globalAppModal" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl p-6 transform transition-all scale-95 duration-200 text-slate-800" id="globalAppModalBox">
+      <div class="flex items-start space-x-3.5 mb-3">
+        <div id="globalAppModalIconContainer" class="w-11 h-11 rounded-2xl flex items-center justify-center bg-blue-50 text-[#2563EB] shrink-0 border border-blue-200 shadow-2xs">
+          <i id="globalAppModalIcon" data-lucide="info" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 id="globalAppModalTitle" class="text-sm font-extrabold text-slate-900">Pemberitahuan</h3>
+          <p id="globalAppModalSubtitle" class="text-[11px] text-slate-500 font-medium">Portal Mahasiswa ACAD Assistant UNPAM</p>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-slate-600 leading-relaxed max-h-60 overflow-y-auto whitespace-pre-line border-t border-slate-100 pt-3 font-normal" id="globalAppModalMessage">
+        Isi pesan notifikasi
+      </div>
+      <div class="mt-5 flex items-center justify-end space-x-2 pt-3 border-t border-slate-100" id="globalAppModalActions">
+        <button id="globalAppModalCancelBtn" class="hidden px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="globalAppModalConfirmBtn" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-sm transition cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Universal Custom Modal & Alert Overrides for Student Portal
+    window.showCustomModal = function({
+      title = "Pemberitahuan",
+      message = "",
+      type = "info",
+      confirmText = "OK",
+      cancelText = "Batal",
+      showCancel = false
+    }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("globalAppModal");
+        const modalBox = document.getElementById("globalAppModalBox");
+        const modalTitle = document.getElementById("globalAppModalTitle");
+        const modalMsg = document.getElementById("globalAppModalMessage");
+        const iconContainer = document.getElementById("globalAppModalIconContainer");
+        const iconEl = document.getElementById("globalAppModalIcon");
+        const cancelBtn = document.getElementById("globalAppModalCancelBtn");
+        const confirmBtn = document.getElementById("globalAppModalConfirmBtn");
+
+        if (!modal) {
+          resolve(true);
+          return;
+        }
+
+        modalTitle.textContent = title;
+        modalMsg.textContent = message;
+
+        if (type === "success") {
+          iconContainer.className = "w-11 h-11 rounded-2xl flex items-center justify-center bg-[#EFF6FF] text-[#2D5A27] shrink-0 border border-[#94A3B8]";
+          iconEl.setAttribute("data-lucide", "check-circle");
+          confirmBtn.className = "px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-sm transition cursor-pointer";
+        } else if (type === "error") {
+          iconContainer.className = "w-11 h-11 rounded-2xl flex items-center justify-center bg-rose-50 text-[#993B2B] shrink-0 border border-rose-200";
+          iconEl.setAttribute("data-lucide", "alert-circle");
+          confirmBtn.className = "px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-sm transition cursor-pointer";
+        } else {
+          iconContainer.className = "w-11 h-11 rounded-2xl flex items-center justify-center bg-[#EFF6FF] text-[#2563EB] shrink-0 border-2 border-[#2563EB]";
+          iconEl.setAttribute("data-lucide", "info");
+          confirmBtn.className = "px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-sm transition cursor-pointer";
+        }
+
+        if (window.lucide) safeCreateIcons();
+
+        confirmBtn.textContent = confirmText;
+        if (showCancel) {
+          cancelBtn.classList.remove("hidden");
+          cancelBtn.textContent = cancelText;
+        } else {
+          cancelBtn.classList.add("hidden");
+        }
+
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+          modalBox.classList.remove("scale-95");
+          modalBox.classList.add("scale-100");
+        }, 10);
+
+        const cleanUp = () => {
+          modalBox.classList.remove("scale-100");
+          modalBox.classList.add("scale-95");
+          setTimeout(() => {
+            modal.classList.add("hidden");
+          }, 150);
+        };
+
+        confirmBtn.onclick = () => {
+          cleanUp();
+          resolve(true);
+        };
+
+        cancelBtn.onclick = () => {
+          cleanUp();
+          resolve(false);
+        };
+      });
+    };
+
+    window.showAppAlert = function(message, title = "Pemberitahuan", type = "info") {
+      const lower = String(message || "").toLowerCase();
+      if (type === "info") {
+        if (lower.includes("gagal") || lower.includes("error") || lower.includes("salah") || lower.includes("tidak dapat")) {
+          type = "error";
+          if (title === "Pemberitahuan") title = "Kendala Sistem";
+        } else if (lower.includes("berhasil") || lower.includes("sukses")) {
+          type = "success";
+          if (title === "Pemberitahuan") title = "Informasi Kuis";
+        }
+      }
+      return window.showCustomModal({
+        title,
+        message,
+        type,
+        confirmText: "Tutup",
+        showCancel: false
+      });
+    };
+
+    // Eradicate browser native alert popup on student quiz portal
+    window.alert = function(msg) {
+      window.showAppAlert(msg);
+    };
+    // Extract Quiz Code from current URL pathname: /quiz/{quiz_code}
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    const quizCode = pathParts[pathParts.length - 1] || "QZ-DEMO";
+
+    let quizData = null;
+    let currentStudentNim = null;
+    let currentStudentName = null;
+    let currentSessionToken = null;
+    let answersMap = {};
+    let essayPhotoBase64 = "";
+    let hasEssayQuestionsInQuiz = false;
+    let countdownSeconds = 30 * 60; // 30 minutes
+    let initialQuizDurationSec = 30 * 60;
+    let timerInterval = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("displayQuizCode").textContent = quizCode;
+      loadQuizMetadata();
+      safeCreateIcons();
+
+      // Check localStorage for active session resume
+      const savedToken = localStorage.getItem(`quiz_session_${quizCode}`);
+      const savedNim = localStorage.getItem(`quiz_nim_${quizCode}`);
+      if (savedToken && savedNim) {
+        attemptAutoResume(savedNim, savedToken);
+      }
+    });
+
+    async function loadQuizMetadata() {
+      try {
+        const res = await fetch(`/api/quizzes/code/${quizCode}`);
+        const json = await res.json();
+        if (json.success && json.quiz) {
+          quizData = json.quiz;
+          document.getElementById("loginQuizTitle").textContent = quizData.title || "Kuis Evaluasi";
+          const durText = quizData.duration_minutes ? ` • Durasi: ${quizData.duration_minutes} Menit` : "";
+          document.getElementById("loginQuizTopic").innerHTML = `Topik: <strong class="text-slate-900 font-bold">${quizData.topic}</strong> • ${quizData.question_count || quizData.questions?.length || 10} Butir Soal${durText}`;
+          if (quizData.is_active === 0) {
+            const errEl = document.getElementById("loginErrorMsg");
+            errEl.textContent = "Sesi kuis ini telah ditutup oleh Dosen pengampu.";
+            errEl.classList.remove("hidden");
+            const loginBtn = document.getElementById("btnLoginSubmit");
+            if (loginBtn) {
+              loginBtn.disabled = true;
+              loginBtn.classList.add("opacity-50", "cursor-not-allowed");
+            }
+          }
+        } else {
+          document.getElementById("loginQuizTitle").textContent = "Kuis Tidak Ditemukan";
+          document.getElementById("loginQuizTopic").textContent = "Periksa kembali tautan yang dibagikan oleh Dosen pengampu.";
+        }
+      } catch (err) {
+        console.error("Gagal memuat metadata kuis:", err);
+      }
+    }
+
+    async function attemptAutoResume(nim, token) {
+      try {
+        const res = await fetch("/api/quizzes/portal/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: quizCode,
+            student_nim: nim,
+            device_info: navigator.userAgent,
+            session_token: token
+          })
+        });
+        const json = await res.json();
+        if (json.success && json.session) {
+          setupExamInterface(json.session);
+        }
+      } catch (err) {}
+    }
+
+    let lookupTimeout = null;
+
+    async function handleNimLiveLookup(val) {
+      clearTimeout(lookupTimeout);
+      const nim = val.trim();
+      const card = document.getElementById("verifiedStudentCard");
+      const statusText = document.getElementById("nimLookupStatus");
+      if (nim.length < 8) {
+        card.classList.add("hidden");
+        statusText.textContent = "";
+        return;
+      }
+
+      statusText.textContent = "Mencari data...";
+      lookupTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/quizzes/${quizCode}/verify-nim/${encodeURIComponent(nim)}`);
+          const json = await res.json();
+          if (json.success && json.student) {
+            document.getElementById("verifiedStudentName").textContent = json.student.name;
+            document.getElementById("verifiedStudentMeta").textContent = `NIM: ${json.student.nim} • ${json.student.prodi}`;
+            document.getElementById("verifiedClassCode").textContent = json.student.class_code;
+            const initials = json.student.name.split(" ").slice(0, 2).map(n => n[0]).join("");
+            document.getElementById("studentAvatarInitials").textContent = initials || "U";
+            card.classList.remove("hidden");
+            statusText.textContent = "OK";
+            statusText.className = "text-[10px] text-emerald-600 font-bold";
+          } else {
+            card.classList.add("hidden");
+            statusText.textContent = "NIM tidak ditemukan";
+            statusText.className = "text-[10px] text-rose-500 font-medium";
+          }
+        } catch (e) {
+          card.classList.add("hidden");
+          statusText.textContent = "";
+        }
+      }, 300);
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById("inputPin") ? document.getElementById("inputPin").value.trim() : "";
+      const nimInput = document.getElementById("inputNim").value.trim();
+      const errBox = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("btnLoginSubmit");
+      errBox.classList.add("hidden");
+
+      if (!pinInput || pinInput.length < 4) {
+        errBox.textContent = "Masukkan 4 digit PIN Sesi Kuis yang ditampilkan dosen di proyektor.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!nimInput || nimInput.length < 8) {
+        errBox.textContent = "Masukkan format NIM yang valid (minimal 8 digit).";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-2">◌</span> Memverifikasi PIN & NIM...`;
+
+      try {
+        const res = await fetch("/api/quizzes/portal/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: quizCode,
+            student_nim: nimInput,
+            device_info: navigator.userAgent,
+            session_token: localStorage.getItem(`quiz_session_${quizCode}`),
+            session_pin: pinInput
+          })
+        });
+        const json = await res.json();
+        if (json.success && json.session) {
+          localStorage.setItem(`quiz_session_${quizCode}`, json.session.session_token);
+          localStorage.setItem(`quiz_nim_${quizCode}`, json.session.student_nim);
+          setupExamInterface(json.session);
+        } else {
+          errBox.textContent = json.message || "Gagal masuk ke sesi kuis.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errBox.textContent = "Koneksi ke server bermasalah: " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Mulai Kerjakan Kuis</span> <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>`;
+        safeCreateIcons();
+      }
+    }
+
+    function setupExamInterface(session) {
+      currentStudentNim = session.student_nim;
+      currentStudentName = session.student_name;
+      currentSessionToken = session.session_token;
+
+      // Update Header
+      document.getElementById("studentBadgeHeader").classList.remove("hidden");
+      document.getElementById("headerStudentName").textContent = currentStudentName;
+      document.getElementById("headerStudentNim").textContent = currentStudentNim;
+
+      // Switch screens
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.remove("hidden");
+      document.getElementById("examScreen").classList.add("flex");
+
+      document.getElementById("examQuizCode").textContent = session.quiz_code;
+      document.getElementById("examQuizTitle").textContent = session.title;
+      document.getElementById("examQuizMeta").textContent = `Topik: ${session.topic} • Total: ${session.question_count} Soal`;
+
+      const durationMin = session.duration_minutes || (quizData && quizData.duration_minutes) || 30;
+      initialQuizDurationSec = Math.max(1, parseInt(durationMin)) * 60;
+      countdownSeconds = initialQuizDurationSec;
+
+      renderQuestions(session.questions || quizData.questions || []);
+      startTimer();
+      safeCreateIcons();
+    }
+
+    function renderQuestions(questions) {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+      hasEssayQuestionsInQuiz = questions.some(q => q.type === "essay");
+      const photoSec = document.getElementById("essayPhotoUploadSection");
+      if (photoSec) {
+        photoSec.classList.toggle("hidden", !hasEssayQuestionsInQuiz);
+      }
+
+      questions.forEach((q, idx) => {
+        const qNum = idx + 1;
+        const isEssay = (q.type === "essay");
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl text-slate-800 border border-slate-200 p-5 sm:p-6 shadow-xs";
+        card.id = `qCard_${q.id}`;
+
+        let inputHtml = "";
+        if (isEssay) {
+          inputHtml = `
+            <div class="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 space-y-1">
+              <p class="font-bold">Petunjuk Pengerjaan (Mode Kertas)</p>
+              <p class="text-[11px] leading-relaxed text-amber-800">Kerjakan jawaban uraian pada lembar kertas (cantumkan Nama &amp; NIM di pojok atas), lalu unggah foto lembar jawaban di bagian bawah halaman ini.</p>
+            </div>
+          `;
+        } else {
+          // Multiple Choice Options
+          const opts = q.options || ["A. Opsi A", "B. Opsi B", "C. Opsi C", "D. Opsi D"];
+          inputHtml = `
+            <div class="mt-4 space-y-2">
+              ${opts.map((opt, oIdx) => {
+                const optLetter = opt.charAt(0);
+                return `
+                  <label class="flex items-start space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-blue-50/70 hover:border-blue-500 cursor-pointer transition">
+                    <input type="radio" name="opt_${q.id}" value="${optLetter}" onchange="handleAnswerInput(${q.id}, '${optLetter}')"
+                      class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                    <span class="text-xs text-slate-800 leading-relaxed font-medium">${opt}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
+            <div class="flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-md bg-slate-900 text-white font-bold text-xs flex items-center justify-center">${qNum}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${isEssay ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                ${isEssay ? 'Uraian / Essay' : 'Pilihan Ganda'}
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-500 font-medium">${q.subtopic || 'Manajemen Proyek'}</span>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 leading-relaxed">${q.question}</p>
+          ${inputHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      updateProgressCount(questions.length);
+    }
+
+    function handleAnswerInput(qid, val) {
+      if (val && val.trim().length > 0) {
+        answersMap[String(qid)] = val.trim();
+      } else {
+        delete answersMap[String(qid)];
+      }
+      const total = document.querySelectorAll("#questionsContainer > div").length;
+      updateProgressCount(total);
+    }
+
+    function updateProgressCount(total) {
+      const answered = Object.keys(answersMap).length;
+      const pgCards = document.querySelectorAll("#questionsContainer input[type='radio']").length > 0
+        ? new Set(Array.from(document.querySelectorAll("#questionsContainer input[type='radio']")).map(el => el.name)).size
+        : 0;
+      const el = document.getElementById("progressCount");
+      if (!el) return;
+      if (hasEssayQuestionsInQuiz) {
+        const photoTag = essayPhotoBase64 ? "Foto Essay OK" : "Belum Foto Essay";
+        el.textContent = pgCards > 0 ? `${answered}/${pgCards} PG • ${photoTag}` : photoTag;
+      } else {
+        el.textContent = `${answered} / ${total} Soal`;
+      }
+    }
+
+    function triggerEssayPhotoPicker() {
+      const inp = document.getElementById("essayPaperPhotoInput");
+      if (inp) inp.click();
+    }
+
+    function compressEssayImageToJpeg(file, maxDim = 1024, quality = 0.64) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Berkas gambar tidak valid."));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let out = canvas.toDataURL("image/jpeg", quality);
+            if (out.length > 260000) {
+              out = canvas.toDataURL("image/jpeg", 0.50);
+            }
+            resolve(out);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleEssayPhotoSelected(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const badge = document.getElementById("essayPhotoStatusBadge");
+      if (badge) {
+        badge.textContent = "Mengompresi...";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200";
+      }
+      try {
+        const compressedDataUrl = await compressEssayImageToJpeg(file);
+        essayPhotoBase64 = compressedDataUrl;
+        const approxKb = Math.max(1, Math.round((compressedDataUrl.length * 0.75) / 1024));
+        const imgEl = document.getElementById("essayPhotoPreviewImg");
+        const boxEl = document.getElementById("essayPhotoPreviewBox");
+        const sizeEl = document.getElementById("essayPhotoSizeInfo");
+        const clearBtn = document.getElementById("btnClearEssayPhoto");
+        const labelEl = document.getElementById("essayPhotoPickerLabel");
+
+        if (imgEl) imgEl.src = compressedDataUrl;
+        if (boxEl) boxEl.classList.remove("hidden");
+        if (sizeEl) sizeEl.textContent = `~${approxKb} KB (Terkompresi JPEG)`;
+        if (clearBtn) clearBtn.classList.remove("hidden");
+        if (labelEl) labelEl.textContent = "Ganti Foto Lembar Jawaban";
+        if (badge) {
+          badge.textContent = "Foto Siap Dikirim";
+          badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        }
+        updateProgressCount(document.querySelectorAll("#questionsContainer > div").length);
+      } catch (err) {
+        clearEssayPaperPhoto();
+        alert("Gagal memproses foto: " + err.message);
+      }
+    }
+
+    function clearEssayPaperPhoto() {
+      essayPhotoBase64 = "";
+      const inp = document.getElementById("essayPaperPhotoInput");
+      if (inp) inp.value = "";
+      const imgEl = document.getElementById("essayPhotoPreviewImg");
+      const boxEl = document.getElementById("essayPhotoPreviewBox");
+      const clearBtn = document.getElementById("btnClearEssayPhoto");
+      const labelEl = document.getElementById("essayPhotoPickerLabel");
+      const badge = document.getElementById("essayPhotoStatusBadge");
+      if (imgEl) imgEl.src = "";
+      if (boxEl) boxEl.classList.add("hidden");
+      if (clearBtn) clearBtn.classList.add("hidden");
+      if (labelEl) labelEl.textContent = "Ambil Foto / Pilih dari Galeri";
+      if (badge) {
+        badge.textContent = "Belum Ada Foto";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+      }
+      updateProgressCount(document.querySelectorAll("#questionsContainer > div").length);
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      const timerDisplay = document.getElementById("countdownTimer");
+      timerInterval = setInterval(() => {
+        countdownSeconds--;
+        if (countdownSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert("Waktu pengerjaan kuis telah habis! Jawaban Anda akan otomatis dikumpulkan.");
+          executeSubmitQuiz();
+          return;
+        }
+        const m = Math.floor(countdownSeconds / 60);
+        const s = countdownSeconds % 60;
+        timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }, 1000);
+    }
+
+    function confirmSubmitQuiz() {
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    async function executeSubmitQuiz() {
+      closeConfirmModal();
+      const btn = document.getElementById("btnSubmitExam");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-2">◌</span> Sedang Menilai & Mengumpulkan...`;
+
+      try {
+        const elapsedDuration = Math.max(1, (initialQuizDurationSec || 1800) - Math.max(0, countdownSeconds));
+        const res = await fetch("/api/quizzes/portal/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: quizCode,
+            student_nim: currentStudentNim,
+            session_token: currentSessionToken,
+            answers: answersMap,
+            duration_seconds: elapsedDuration,
+            essay_photo_data: essayPhotoBase64 || null
+          })
+        });
+        const json = await res.json();
+        if (json.success && json.result) {
+          if (timerInterval) clearInterval(timerInterval);
+          localStorage.removeItem(`quiz_session_${quizCode}`);
+          showResultScreen(json.result);
+        } else {
+          alert("Gagal mengumpulkan kuis: " + (json.message || "Terjadi kendala sistem."));
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server saat mengumpulkan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4 mr-2"></i> Kumpulkan Jawaban`;
+        safeCreateIcons();
+      }
+    }
+
+    function openStudentLeaderboardPage(e) {
+      if (e) e.preventDefault();
+      window.open(`/quiz/${encodeURIComponent(quizCode)}/leaderboard-page`, "_blank");
+    }
+
+    function showResultScreen(res) {
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("resStudentName").textContent = currentStudentName;
+      document.getElementById("resStudentNim").textContent = currentStudentNim;
+      document.getElementById("resSubmittedAt").textContent = res.submitted_at || new Date().toLocaleTimeString();
+      const lbBtn = document.getElementById("btnOpenStudentLeaderboard");
+      if (lbBtn) lbBtn.href = `/quiz/${encodeURIComponent(quizCode)}/leaderboard-page`;
+
+      safeCreateIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
+

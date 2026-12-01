@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Leaderboard &amp; Status Pengerjaan Kuis - ACAD Assistant</title>
+  <link rel="icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="shortcut icon" type="image/png" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <link rel="apple-touch-icon" href="/static/images/Logo_Unpam-removebg-preview.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/static/js/lucide.min.js"></script>
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      background-color: #f1f5f9;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .safe-area-pb { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    @supports (-webkit-touch-callout: none) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
+  <!-- TOP HEADER -->
+  <header class="bg-[#1D4ED8] text-white shadow-xs border-b border-blue-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3 min-w-0">
+        <img src="/static/images/Logo_Unpam-removebg-preview.png" alt="Logo UNPAM" class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-blue-800/70 px-2.5 py-0.5 rounded-full">Papan Peringkat Kuis</span>
+            <span id="lbQuizCodeBadge" class="text-xs font-mono font-black bg-white text-blue-700 px-2.5 py-0.5 rounded-md">--</span>
+            <span id="lbQuizStatusBadge" class="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white">Aktif</span>
+          </div>
+          <h1 id="lbQuizTitle" class="text-sm sm:text-base font-black truncate mt-1">Memuat Data Kuis...</h1>
+          <p id="lbCourseMeta" class="text-[11px] text-blue-100 truncate">Universitas Pamulang</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+        <button type="button" onclick="loadLeaderboardPage(false)" id="btnRefreshLb" class="flex-1 sm:flex-initial justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Muat Ulang</span>
+        </button>
+        <a href="/" class="flex-1 sm:flex-initial justify-center bg-white hover:bg-blue-50 text-blue-700 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Portal Dosen</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 safe-area-pb space-y-5 sm:space-y-6">
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs min-w-0">
+        <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Sudah Mengerjakan</div>
+        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-1">
+          <span id="kpiSubmitted" class="text-xl sm:text-2xl font-black text-emerald-600">0</span>
+          <span id="kpiTotalStudents" class="text-[11px] sm:text-xs font-bold text-slate-400">dari 32 Mhs</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs min-w-0">
+        <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Belum Mengerjakan</div>
+        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-1">
+          <span id="kpiPending" class="text-xl sm:text-2xl font-black text-rose-600">0</span>
+          <span id="kpiCompletionRate" class="text-[11px] sm:text-xs font-bold text-slate-500">0% Selesai</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs min-w-0">
+        <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Rerata Nilai Kelas</div>
+        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-1">
+          <span id="kpiAverage" class="text-xl sm:text-2xl font-black text-blue-600">0%</span>
+          <span class="text-[11px] sm:text-xs text-slate-400">Skala 0-100</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs min-w-0">
+        <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Peringkat #1 Saat Ini</div>
+        <div id="kpiTopName" class="mt-1 text-xs sm:text-sm font-black text-slate-900 truncate">-</div>
+        <div id="kpiTopMeta" class="text-[10px] sm:text-[11px] font-mono text-amber-700 font-bold truncate">Belum ada data</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR & VIEW SWITCHER -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="tabBtnLeaderboard" onclick="switchLbView('leaderboard')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer">
+            Papan Peringkat (<span id="countTabSubmitted">0</span>)
+          </button>
+          <button type="button" id="tabBtnPending" onclick="switchLbView('pending')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            Belum Mengerjakan (<span id="countTabPending">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input type="text" id="lbSearchInput" oninput="renderTables()" placeholder="Cari NIM atau Nama..." class="w-full sm:w-64 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500">
+          <span id="lbLastUpdated" class="text-[11px] text-slate-400 whitespace-nowrap hidden md:inline">Perbarui otomatis 10 dtk</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: LEADERBOARD / SUDAH MENGERJAKAN -->
+      <div id="panelLeaderboard" class="overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-700">
+          <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 whitespace-nowrap">Peringkat</th>
+              <th class="py-3 px-4 whitespace-nowrap">NIM</th>
+              <th class="py-3 px-4 whitespace-nowrap">Nama Mahasiswa</th>
+              <th class="py-3 px-4 whitespace-nowrap">Nilai Akhir</th>
+              <th class="py-3 px-4 whitespace-nowrap">Rincian (PG / Essay)</th>
+              <th class="py-3 px-4 whitespace-nowrap">Durasi</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Waktu Selesai</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="py-8 text-center text-slate-400">Memuat papan peringkat...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB 2: BELUM MENGERJAKAN -->
+      <div id="panelPending" class="hidden overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-700">
+          <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 whitespace-nowrap">No</th>
+              <th class="py-3 px-4 whitespace-nowrap">NIM</th>
+              <th class="py-3 px-4 whitespace-nowrap">Nama Mahasiswa</th>
+              <th class="py-3 px-4 whitespace-nowrap">Kelas</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Status Pengerjaan</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="py-8 text-center text-slate-400">Memuat daftar mahasiswa...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const pathSegments = window.location.pathname.split("/").filter(Boolean);
+    const quizCode = (pathSegments.length >= 2 && pathSegments[0] === "quiz") ? pathSegments[1] : "";
+    let cachedData = null;
+    let activeView = "leaderboard";
+
+    function switchLbView(viewName) {
+      activeView = viewName;
+      const btnLb = document.getElementById("tabBtnLeaderboard");
+      const btnPen = document.getElementById("tabBtnPending");
+      const pLb = document.getElementById("panelLeaderboard");
+      const pPen = document.getElementById("panelPending");
+
+      if (viewName === "leaderboard") {
+        btnLb.className = "px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer";
+        btnPen.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+        pLb.classList.remove("hidden");
+        pPen.classList.add("hidden");
+      } else {
+        btnPen.className = "px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-xs transition cursor-pointer";
+        btnLb.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+        pPen.classList.remove("hidden");
+        pLb.classList.add("hidden");
+      }
+    }
+
+    function renderTables() {
+      if (!cachedData) return;
+      const q = (document.getElementById("lbSearchInput")?.value || "").trim().toLowerCase();
+      const lbList = (cachedData.leaderboard || []).filter((s) =>
+        !q || String(s.nim).toLowerCase().includes(q) || String(s.name).toLowerCase().includes(q)
+      );
+      const penList = (cachedData.pending_students || []).filter((s) =>
+        !q || String(s.nim).toLowerCase().includes(q) || String(s.name).toLowerCase().includes(q)
+      );
+
+      const lbBody = document.getElementById("leaderboardTableBody");
+      if (lbList.length === 0) {
+        lbBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 italic">${q ? "Tidak ada peserta yang cocok dengan pencarian." : "Belum ada mahasiswa yang menyelesaikan kuis ini."}</td></tr>`;
+      } else {
+        lbBody.innerHTML = lbList.map((s) => {
+          let rankBadge = `<span class="font-mono font-bold text-slate-500">#${s.rank}</span>`;
+          if (s.rank === 1) rankBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300">#1 Juara</span>`;
+          else if (s.rank === 2) rankBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800 border border-slate-300">#2</span>`;
+          else if (s.rank === 3) rankBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200">#3</span>`;
+
+          return `
+            <tr class="hover:bg-blue-50/40 transition">
+              <td class="py-3 px-4 whitespace-nowrap">${rankBadge}</td>
+              <td class="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${s.nim}</td>
+              <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+              <td class="py-3 px-4 font-mono font-black text-sm text-emerald-700 whitespace-nowrap">${s.score}</td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">PG: ${s.score_pg} | Essay: ${s.score_essay}</td>
+              <td class="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">${s.duration_formatted}</td>
+              <td class="py-3 px-4 text-right font-mono text-slate-400 text-[11px] whitespace-nowrap">${s.submitted_at || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const penBody = document.getElementById("pendingTableBody");
+      const clsCode = cachedData.quiz?.display_code || cachedData.quiz?.class_code || "-";
+      if (penList.length === 0) {
+        penBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-emerald-700 font-bold">${q ? "Tidak ditemukan di daftar belum mengerjakan." : "Seluruh mahasiswa di kelas ini sudah mengerjakan kuis!"}</td></tr>`;
+      } else {
+        penBody.innerHTML = penList.map((s, idx) => `
+          <tr class="hover:bg-rose-50/30 transition">
+            <td class="py-3 px-4 font-mono text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${s.nim}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+            <td class="py-3 px-4 font-mono text-slate-500">${clsCode}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Belum Mengerjakan</span>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function loadLeaderboardPage(isSilent = false) {
+      if (!quizCode) return;
+      try {
+        const res = await fetch(`/api/quizzes/code/${encodeURIComponent(quizCode)}/leaderboard-detail`);
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          if (!isSilent) {
+            document.getElementById("lbQuizTitle").textContent = "Data Kuis Tidak Ditemukan";
+          }
+          return;
+        }
+        cachedData = json;
+        const q = json.quiz || {};
+        const sm = json.summary || {};
+
+        document.getElementById("lbQuizCodeBadge").textContent = q.quiz_code || quizCode;
+        document.getElementById("lbQuizTitle").textContent = q.title || "Kuis Perkuliahan";
+        document.getElementById("lbCourseMeta").textContent = `${q.course_name || "Manajemen Proyek Informatika"} • Kelas ${q.display_code || q.class_code || "-"} • Pertemuan ${q.meeting_no || "-"}`;
+
+        const stBadge = document.getElementById("lbQuizStatusBadge");
+        if (q.is_active) {
+          stBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white";
+          stBadge.textContent = "Aktif";
+        } else {
+          stBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-600 text-white";
+          stBadge.textContent = "Ditutup";
+        }
+
+        document.getElementById("kpiSubmitted").textContent = sm.submitted_count ?? 0;
+        document.getElementById("kpiTotalStudents").textContent = `dari ${sm.total_students ?? 0} Mhs`;
+        document.getElementById("kpiPending").textContent = sm.pending_count ?? 0;
+        document.getElementById("kpiCompletionRate").textContent = `${sm.completion_rate ?? 0}% Selesai`;
+        document.getElementById("kpiAverage").textContent = `${sm.class_average ?? 0}%`;
+
+        if (sm.top_scorer) {
+          document.getElementById("kpiTopName").textContent = sm.top_scorer.name;
+          document.getElementById("kpiTopMeta").textContent = `Nilai ${sm.top_scorer.score} • ${sm.top_scorer.duration_formatted}`;
+        } else {
+          document.getElementById("kpiTopName").textContent = "-";
+          document.getElementById("kpiTopMeta").textContent = "Belum ada pengumpulan";
+        }
+
+        document.getElementById("countTabSubmitted").textContent = sm.submitted_count ?? 0;
+        document.getElementById("countTabPending").textContent = sm.pending_count ?? 0;
+        document.getElementById("lbLastUpdated").textContent = `Diperbarui: ${new Date().toLocaleTimeString("id-ID")}`;
+
+        renderTables();
+      } catch (err) {
+        if (!isSilent) console.error("Gagal memuat leaderboard:", err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      loadLeaderboardPage(false);
+      setInterval(() => loadLeaderboardPage(true), 10000);
+    });
+  </script>
+</body>
+</html>
