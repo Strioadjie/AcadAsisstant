@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import cv2
 import numpy as np
 
-from database.db_manager import db
+from database.db_manager import db, now_wib
 from modules.attendance.barcode_engine import BarcodeScanner
 from modules.attendance.matcher import AttendanceMatcher
 from modules.attendance.ocr_engine import OCREngine
@@ -373,7 +373,7 @@ class KTMScannerService:
             )
 
             already_attended = (db_msg == "Sudah Melakukan Presensi")
-            recorded_time = rec_info.get("timestamp") if rec_info else datetime.now().strftime("%H:%M:%S")
+            recorded_time = rec_info.get("timestamp") if rec_info else now_wib().strftime("%H:%M:%S")
 
             event_name = "DUPLICATE_REJECTED" if already_attended else "ATTENDANCE_SUCCESS"
             info("attendance", event_name, f"Presensi {student_name} ({matched_nim}) via {matched_method}", {

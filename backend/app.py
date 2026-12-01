@@ -24,7 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse, HTM
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from database.db_manager import db
+from database.db_manager import db, now_wib
 from modules.accessibility.doc_ocr import doc_ocr
 from modules.admin import (
     admin_router,
@@ -715,7 +715,7 @@ def mark_attendance_by_nim(req: MarkNimRequest):
     )
     already_attended = (db_msg == "Sudah Melakukan Presensi")
     status_text = "Hadir" if (success or already_attended) else "Belum Hadir"
-    recorded_time = rec_info.get("timestamp") if rec_info else datetime.now().strftime("%H:%M:%S")
+    recorded_time = rec_info.get("timestamp") if rec_info else now_wib().strftime("%H:%M:%S")
     
     info("attendance", "DUPLICATE_REJECTED" if already_attended else "ATTENDANCE_SUCCESS",
          f"Presensi {student_name} ({clean_nim}) via {req.method or 'Barcode (QR Code)'}", {
@@ -1811,7 +1811,7 @@ async def student_verify_upload(
         "student": student_data or {
             "nim": clean_nim,
             "name": st["name"],
-            "timestamp": time.strftime("%H:%M:%S"),
+            "timestamp": now_wib().strftime("%H:%M:%S"),
             "method": verified_method
         },
         "gps": {

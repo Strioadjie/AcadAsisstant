@@ -15,10 +15,17 @@ import tempfile
 import threading
 import time
 from contextlib import nullcontext
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from database.db_compat import PGPoolManager, resolve_supabase_dsn
+
+WIB_TZ = timezone(timedelta(hours=7))
+
+
+def now_wib() -> datetime:
+    """Returns current naive datetime in Asia/Jakarta (WIB / UTC+7)."""
+    return datetime.now(WIB_TZ).replace(tzinfo=None)
 
 
 def _read_csv_students(csv_path: str, class_code: str = "07TPLP003") -> List[Tuple[str, str, str]]:
@@ -1164,7 +1171,7 @@ class DatabaseManager:
         Scores dict format: { "NIM": score_float }
         """
         clean_title = title.strip() or f"Kuis Manual Pertemuan {meeting_id}"
-        quiz_code = f"MNL-P{meeting_id}-{int(datetime.now().timestamp()) % 10000:04d}"
+        quiz_code = f"MNL-P{meeting_id}-{int(now_wib().timestamp()) % 10000:04d}"
         
         with self._db_lock():
             conn = self.get_connection()
@@ -1174,7 +1181,7 @@ class DatabaseManager:
             cur.execute("SELECT * FROM meetings WHERE id = ?", (meeting_id,))
             m = cur.fetchone()
             topic = m["topic"] if m and m["topic"] else f"Kuis Materi Pertemuan {meeting_id}"
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_str = now_wib().strftime("%Y-%m-%d %H:%M:%S")
             
             # Insert quiz record cross-DB compatible
             quiz_id = self._insert_returning_id(
@@ -1265,7 +1272,7 @@ class DatabaseManager:
         Implements duplicate prevention (FR-04).
         """
         clean_nim = str(student_nim).strip()
-        timestamp = custom_timestamp or datetime.now().strftime("%H:%M:%S")
+        timestamp = custom_timestamp or now_wib().strftime("%H:%M:%S")
 
         if self.is_postgres:
             with self._db_lock():
@@ -1375,7 +1382,7 @@ class DatabaseManager:
 
     def toggle_manual_attendance(self, meeting_id: int, student_nim: str, new_status: str) -> bool:
         clean_nim = str(student_nim).strip()
-        timestamp = datetime.now().strftime("%H:%M:%S") if new_status in ["Hadir", "Izin", "Sakit"] else ""
+        timestamp = now_wib().strftime("%H:%M:%S") if new_status in ["Hadir", "Izin", "Sakit"] else ""
         method = "Manual" if new_status in ["Hadir", "Izin", "Sakit", "Absen", "Belum Hadir"] else ""
 
         with self._db_lock():
@@ -1500,7 +1507,7 @@ class DatabaseManager:
         with self._db_lock():
             conn = self.get_connection()
             cur = conn.cursor()
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_str = now_wib().strftime("%Y-%m-%d %H:%M:%S")
             quiz_id = self._insert_returning_id(
                 cur,
                 """
@@ -1573,7 +1580,7 @@ class DatabaseManager:
         with self._db_lock():
             conn = self.get_connection()
             cur = conn.cursor()
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_str = now_wib().strftime("%Y-%m-%d %H:%M:%S")
             q_count = question_count or len(questions)
 
             cur.execute("SELECT meeting_no, class_code FROM meetings WHERE id = ?", (meeting_id,))
@@ -1635,7 +1642,7 @@ class DatabaseManager:
         close_time = quiz.get("access_close_time")
         if close_time and str(close_time).strip():
             try:
-                now = datetime.now()
+                now = now_wib()
                 c_str = str(close_time).strip()
                 if ":" in c_str and len(c_str) <= 5: # Format HH:MM
                     h, m = map(int, c_str.split(":"))
@@ -1685,7 +1692,7 @@ class DatabaseManager:
                 }
 
             # 3. Check Active Session Lock (Anti-Joki Concurrency Guard)
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_str = now_wib().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("SELECT id, session_token, status, started_at, device_info FROM quiz_active_sessions WHERE quiz_id = ? AND student_nim = ?", (quiz_id, clean_nim))
             act_sess = cur.fetchone()
 
@@ -1764,7 +1771,7 @@ class DatabaseManager:
 
         quiz_id = quiz["id"]
         questions = quiz["questions"]
-        now_dt = datetime.now()
+        now_dt = now_wib()
         now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
         with self._db_lock():
@@ -1912,7 +1919,7 @@ class DatabaseManager:
         with self._db_lock():
             conn = self.get_connection()
             cur = conn.cursor()
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_str = now_wib().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("""
             INSERT INTO quiz_submissions (quiz_id, student_nim, score, score_pg, score_essay, answers_json, submitted_at, duration_seconds)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
