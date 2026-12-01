@@ -589,7 +589,12 @@ class DatabaseManager:
                 gps_lng REAL,
                 gps_radius_m INTEGER DEFAULT 150,
                 gps_label TEXT DEFAULT '',
-                qr_open INTEGER DEFAULT 0
+                qr_open INTEGER DEFAULT 0,
+                modul_filename TEXT DEFAULT '',
+                sub_cpmk TEXT DEFAULT '',
+                metode TEXT DEFAULT '',
+                ringkasan_materi TEXT DEFAULT '',
+                indikator TEXT DEFAULT ''
             )
             """)
             cur.execute("PRAGMA table_info(meetings)")
@@ -602,6 +607,11 @@ class DatabaseManager:
                 ("gps_radius_m", "INTEGER DEFAULT 150"),
                 ("gps_label", "TEXT DEFAULT ''"),
                 ("qr_open", "INTEGER DEFAULT 0"),
+                ("modul_filename", "TEXT DEFAULT ''"),
+                ("sub_cpmk", "TEXT DEFAULT ''"),
+                ("metode", "TEXT DEFAULT ''"),
+                ("ringkasan_materi", "TEXT DEFAULT ''"),
+                ("indikator", "TEXT DEFAULT ''"),
             ):
                 if col_name not in m_cols:
                     cur.execute(f"ALTER TABLE meetings ADD COLUMN {col_name} {col_ddl}")
