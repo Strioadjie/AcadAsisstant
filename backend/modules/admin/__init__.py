@@ -2,6 +2,7 @@
 
 from modules.admin.router import router as admin_router, bind_admin_runtime
 from modules.admin.session_store import (
+    issue_portal_token,
     register_portal_session,
     get_portal_session,
     revoke_portal_session,
@@ -12,6 +13,7 @@ from modules.admin.session_store import (
 __all__ = [
     "admin_router",
     "bind_admin_runtime",
+    "issue_portal_token",
     "register_portal_session",
     "get_portal_session",
     "revoke_portal_session",

@@ -31,6 +31,7 @@ from modules.admin import (
     bind_admin_runtime,
     extract_portal_token,
     get_portal_session,
+    issue_portal_token,
     register_portal_session,
     revoke_portal_session,
 )
@@ -1386,10 +1387,11 @@ def register_lecturer_api(req: LecturerRegisterRequest):
         raise HTTPException(status_code=400, detail=res.get("message"))
     lect = db.authenticate_lecturer(req.nidn, req.password)
     prefix = "ADMIN" if (lect and lect.get("role") == "admin") else "LECT"
-    token = f"{prefix}-{secrets.token_hex(16)}"
     if lect:
+        token = issue_portal_token(lect)
         lect["token"] = token
-        register_portal_session(token, lect)
+    else:
+        token = f"{prefix}-{secrets.token_hex(16)}"
     return {"success": True, "message": res.get("message"), "lecturer": lect, "token": token}
 @app.post("/api/auth/lecturer/change-password")
 def change_password_api(req: LecturerChangePasswordRequest):
@@ -1407,10 +1409,9 @@ def lecturer_login(req: LecturerLoginRequest):
         raise HTTPException(status_code=401, detail="NIDN/Username/Email atau Kata sandi salah.")
     role = str(lect.get("role") or "lecturer").strip().lower()
     prefix = "ADMIN" if role == "admin" else "LECT"
-    token = f"{prefix}-{secrets.token_hex(16)}"
-    lect["token"] = token
     lect["role"] = role
-    register_portal_session(token, lect)
+    token = issue_portal_token(lect)
+    lect["token"] = token
     return {"success": True, "lecturer": lect, "token": token, "role": role}
 
 @app.post("/api/auth/logout")

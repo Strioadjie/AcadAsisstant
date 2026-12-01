@@ -174,12 +174,34 @@ function syncAdminRoleVisibility() {
   if (adminTabBtn) {
     adminTabBtn.classList.toggle("hidden", !isAdm);
   }
-  const chatbotTabBtn = document.getElementById("tab-chatbot");
-  if (chatbotTabBtn) {
-    chatbotTabBtn.classList.toggle("hidden", isAdm);
+  const lecturerOnlyIds = [
+    "btnSelectClassSidebar",
+    "tab-dashboard",
+    "tab-attendance",
+    "tab-autoquiz",
+    "tab-chatbot",
+    "tab-students"
+  ];
+  lecturerOnlyIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", isAdm);
+  });
+
+  const classSel = document.getElementById("classSelector");
+  if (classSel && classSel.parentElement) {
+    classSel.parentElement.classList.toggle("hidden", isAdm);
   }
-  const chatbotView = document.getElementById("view-chatbot");
-  if (isAdm && chatbotView && !chatbotView.classList.contains("hidden") && typeof switchTab === "function") {
+  const meetingSel = document.getElementById("meetingSelect");
+  if (meetingSel && meetingSel.parentElement) {
+    meetingSel.parentElement.classList.toggle("hidden", isAdm);
+  }
+  const rightRail = document.getElementById("rightRailPanel");
+  if (rightRail) {
+    rightRail.style.display = isAdm ? "none" : "";
+  }
+
+  const adminView = document.getElementById("view-admin");
+  if (isAdm && adminView && adminView.classList.contains("hidden") && typeof switchTab === "function") {
     switchTab("admin");
   }
   const settingsAdminBtn = document.getElementById("btnSettingsOpenAdminConsole");
@@ -437,9 +459,8 @@ function enterAuthenticatedPortal(lecturer, { selectClassCode = null, promptClas
     hasExplicitlySelectedClass = true;
     if (selectClassCode) {
       switchActiveClass(selectClassCode);
-    } else if (promptClassSelection) {
-      setTimeout(() => switchTab("admin"), 60);
     }
+    setTimeout(() => switchTab("admin"), 60);
     return;
   }
 

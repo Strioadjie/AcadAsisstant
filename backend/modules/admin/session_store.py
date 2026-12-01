@@ -1,5 +1,11 @@
-"""Thread-safe portal session registry and FastAPI RBAC guards."""
+"""Thread-safe portal session registry and FastAPI RBAC guards (with stateless HMAC for Serverless)."""
 
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
 import threading
 import time
 from typing import Any, Dict, Optional
@@ -10,6 +16,78 @@ from utils.logger import warning
 
 _SESSION_LOCK = threading.Lock()
 _PORTAL_SESSIONS: Dict[str, Dict[str, Any]] = {}
+_REVOKED_TOKENS: set = set()
+_SESSION_TTL_SECONDS = 7 * 24 * 3600
+
+
+def _get_signing_secret() -> bytes:
+    raw = (
+        os.environ.get("PORTAL_SESSION_SECRET")
+        or os.environ.get("DATABASE_URL")
+        or os.environ.get("GEMINI_API_KEY")
+        or "acad_assistant_unpam_portal_secret_v1"
+    )
+    return hashlib.sha256(raw.encode("utf-8")).digest()
+
+
+def _b64u_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def _b64u_decode(text: str) -> bytes:
+    pad = "=" * ((4 - len(text) % 4) % 4)
+    return base64.urlsafe_b64decode((text + pad).encode("ascii"))
+
+
+def issue_portal_token(account: Dict[str, Any]) -> str:
+    """Issues a stateless HMAC-SHA256 signed portal token and registers it locally."""
+    role = str(account.get("role") or "lecturer").strip().lower()
+    if role not in ("admin", "lecturer"):
+        role = "lecturer"
+    prefix = "ADMIN" if role == "admin" else "LECT"
+    payload = {
+        "nidn": str(account.get("nidn") or "").strip(),
+        "name": str(account.get("name") or "").strip(),
+        "email": str(account.get("email") or "").strip(),
+        "role": role,
+        "iat": int(time.time()),
+        "jti": secrets.token_hex(8),
+    }
+    payload_b64 = _b64u_encode(json.dumps(payload, separators=(",", ":"), ensure_ascii=True).encode("utf-8"))
+    sig = hmac.new(_get_signing_secret(), payload_b64.encode("ascii"), hashlib.sha256).digest()
+    token = f"{prefix}-{payload_b64}.{_b64u_encode(sig)}"
+    register_portal_session(token, account)
+    return token
+
+
+def _verify_signed_token(clean_tok: str) -> Optional[Dict[str, Any]]:
+    try:
+        if "." not in clean_tok or "-" not in clean_tok:
+            return None
+        _, rest = clean_tok.split("-", 1)
+        payload_b64, sig_b64 = rest.split(".", 1)
+        expected_sig = _b64u_encode(
+            hmac.new(_get_signing_secret(), payload_b64.encode("ascii"), hashlib.sha256).digest()
+        )
+        if not hmac.compare_digest(sig_b64, expected_sig):
+            return None
+        data = json.loads(_b64u_decode(payload_b64).decode("utf-8"))
+        iat = int(data.get("iat") or 0)
+        if iat <= 0 or (time.time() - iat) > _SESSION_TTL_SECONDS:
+            return None
+        role = str(data.get("role") or "lecturer").strip().lower()
+        if role not in ("admin", "lecturer"):
+            role = "lecturer"
+        return {
+            "token": clean_tok,
+            "nidn": str(data.get("nidn") or "").strip(),
+            "name": str(data.get("name") or "").strip(),
+            "email": str(data.get("email") or "").strip(),
+            "role": role,
+            "issued_at": float(iat),
+        }
+    except Exception:
+        return None
 
 
 def register_portal_session(token: str, account: Dict[str, Any]) -> Dict[str, Any]:
@@ -29,18 +107,30 @@ def register_portal_session(token: str, account: Dict[str, Any]) -> Dict[str, An
         "issued_at": time.time(),
     }
     with _SESSION_LOCK:
+        _REVOKED_TOKENS.discard(clean_tok)
         _PORTAL_SESSIONS[clean_tok] = session
     return dict(session)
 
 
 def get_portal_session(token: Optional[str]) -> Optional[Dict[str, Any]]:
-    """Looks up an active portal session by token."""
+    """Looks up an active portal session in memory or verifies stateless HMAC signature."""
     clean_tok = str(token or "").strip()
     if not clean_tok:
         return None
     with _SESSION_LOCK:
+        if clean_tok in _REVOKED_TOKENS:
+            return None
         sess = _PORTAL_SESSIONS.get(clean_tok)
-        return dict(sess) if sess else None
+        if sess:
+            return dict(sess)
+    verified = _verify_signed_token(clean_tok)
+    if verified:
+        with _SESSION_LOCK:
+            if clean_tok in _REVOKED_TOKENS:
+                return None
+            _PORTAL_SESSIONS[clean_tok] = verified
+        return dict(verified)
+    return None
 
 
 def revoke_portal_session(token: Optional[str]) -> bool:
@@ -49,7 +139,9 @@ def revoke_portal_session(token: Optional[str]) -> bool:
     if not clean_tok:
         return False
     with _SESSION_LOCK:
-        return _PORTAL_SESSIONS.pop(clean_tok, None) is not None
+        _REVOKED_TOKENS.add(clean_tok)
+        existed = _PORTAL_SESSIONS.pop(clean_tok, None) is not None
+    return existed or (_verify_signed_token(clean_tok) is not None)
 
 
 def extract_portal_token(
