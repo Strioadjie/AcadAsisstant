@@ -1,7 +1,7 @@
 # Core Web Framework (Slim Vercel Serverless Bundle < 250 MB)
 fastapi>=0.115.0
 uvicorn>=0.30.0
-python-multipart>=0.10.0
+python-multipart>=0.0.9
 python-dotenv>=1.0.0
 pydantic>=2.8.0
 
