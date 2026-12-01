@@ -1382,8 +1382,9 @@ class DatabaseManager:
 
     def toggle_manual_attendance(self, meeting_id: int, student_nim: str, new_status: str) -> bool:
         clean_nim = str(student_nim).strip()
-        timestamp = now_wib().strftime("%H:%M:%S") if new_status in ["Hadir", "Izin", "Sakit"] else ""
-        method = "Manual" if new_status in ["Hadir", "Izin", "Sakit", "Absen", "Belum Hadir"] else ""
+        normalized_status = "Hadir" if str(new_status).strip() == "Hadir" else "Tidak Hadir"
+        timestamp = now_wib().strftime("%H:%M:%S") if normalized_status == "Hadir" else ""
+        method = "Manual"
 
         with self._db_lock():
             conn = self.get_connection()
@@ -1395,7 +1396,7 @@ class DatabaseManager:
                 status = excluded.status,
                 timestamp = excluded.timestamp,
                 method = excluded.method
-            """, (meeting_id, clean_nim, new_status, timestamp, method))
+            """, (meeting_id, clean_nim, normalized_status, timestamp, method))
             conn.commit()
             conn.close()
             self.invalidate_active_meeting_cache()

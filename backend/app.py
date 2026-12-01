@@ -1837,9 +1837,10 @@ def student_qr_attendance(req: StudentQrAttendanceRequest):
 
 @app.post("/api/attendance/manual-update")
 def manual_attendance_update(req: ManualAttendanceUpdateRequest):
-    """Lecturer directly marks student status (Hadir, Izin, Sakit, Belum Hadir)."""
-    ok = db.toggle_manual_attendance(req.meeting_id, req.student_nim, req.status)
-    return {"success": ok, "message": f"Status presensi berhasil diubah ke {req.status}"}
+    """Lecturer directly marks student status (Hadir or Tidak Hadir)."""
+    normalized = "Hadir" if str(req.status).strip() == "Hadir" else "Tidak Hadir"
+    ok = db.toggle_manual_attendance(req.meeting_id, req.student_nim, normalized)
+    return {"success": ok, "message": f"Status presensi berhasil diubah ke {normalized}"}
 
 @app.get("/attendance/scan/{token}", response_class=HTMLResponse)
 def student_scan_page(token: str):
