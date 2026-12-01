@@ -1,0 +1,37 @@
+# Virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local logs, traces, secrets & scratch artifacts
+.env
+.env.*
+*.env
+logs/
+*.log
+*.jsonl
+scratch/
+.gemini/
+
+# Desktop executables, test suites, documentation & raw design assets
+ACAD_Assistant.exe
+app_desktop.py
+assets/
+docs/
+tests/
+scripts/
+run_app.bat
+run_website.bat
+Dockerfile
+docker-compose.yml
+Procfile
+render.yaml
+requirements-local.txt
+
+# Local SQLite database files (schema/seed falls back to /tmp in serverless)
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,56 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Environment variables & secrets
+.env
+.env.*
+*.env
+*.env.*
+.env.example
+.env.local
+
+# SQLite Database (Auto-generated on first run from mahasiswa.csv)
+*.db
+*.db-journal
+*.db-wal
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Scratch scripts & temporary tests
+scratch/
+.gemini/
+
+# Operational Logs & Execution Traces (Sensitive Data Protection - AGENTS.MD Section 5)
+logs/
+*.log
+*.log.*
+execution_traces.jsonl
+*.jsonl
+
+# Executables & Binaries
+*.exe
+
+# Dokumentasi internal (tidak diunggah ke GitHub)
+docs/
