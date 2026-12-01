@@ -37,31 +37,33 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
     # Ensure grid lines visible
     ws.views.sheetView[0].showGridLines = True
 
-    # Palette
-    NAVY_FILL = PatternFill(start_color="1E40AF", end_color="1E40AF", fill_type="solid")
-    HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    TITLE_FONT = Font(name="Calibri", size=14, bold=True, color="1E3A8A")
-    SUBTITLE_FONT = Font(name="Calibri", size=10, bold=False, color="475569")
-    BOLD_FONT = Font(name="Calibri", size=10, bold=True)
-    NORMAL_FONT = Font(name="Calibri", size=10, bold=False)
-    
-    # Border
+    # Palette (Hitam Putih, khusus simbol X berwarna merah)
+    HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="000000")
+    TITLE_FONT = Font(name="Calibri", size=14, bold=True, color="000000")
+    SUBTITLE_FONT = Font(name="Calibri", size=10, bold=False, color="000000")
+    BOLD_FONT = Font(name="Calibri", size=10, bold=True, color="000000")
+    NORMAL_FONT = Font(name="Calibri", size=10, bold=False, color="000000")
+    CHECK_FONT = Font(name="Calibri", size=11, bold=True, color="000000")
+    CROSS_RED_FONT = Font(name="Calibri", size=10, bold=True, color="DC2626")
+
+    # Border hitam standar cetak B&W
     thin_border = Border(
-        left=Side(style="thin", color="CBD5E1"),
-        right=Side(style="thin", color="CBD5E1"),
-        top=Side(style="thin", color="CBD5E1"),
-        bottom=Side(style="thin", color="CBD5E1")
+        left=Side(style="thin", color="000000"),
+        right=Side(style="thin", color="000000"),
+        top=Side(style="thin", color="000000"),
+        bottom=Side(style="thin", color="000000")
     )
 
     # 1. Title Block
-    ws.merge_cells("A1:V1")
+    last_col_letter = get_column_letter(3 + len(meetings) + 4)
+    ws.merge_cells(f"A1:{last_col_letter}1")
     ws["A1"] = "UNIVERSITAS PAMULANG - FAKULTAS ILMU KOMPUTER"
     ws["A1"].font = TITLE_FONT
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
-    ws.merge_cells("A2:V2")
-    ws["A2"] = f"REKAPITULASI PRESENSI & EVALUASI AKADEMIK • SEMESTER GANJIL 2026/2027"
-    ws["A2"].font = Font(name="Calibri", size=11, bold=True, color="334155")
+    ws.merge_cells(f"A2:{last_col_letter}2")
+    ws["A2"] = "REKAPITULASI PRESENSI & EVALUASI AKADEMIK - SEMESTER GANJIL 2026/2027"
+    ws["A2"].font = Font(name="Calibri", size=11, bold=True, color="000000")
     ws["A2"].alignment = Alignment(horizontal="center", vertical="center")
 
     # Cache attendance and resolve assigned lecturer per class
@@ -79,7 +81,7 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
     lect_name = lect_row["lecturer_name"] if lect_row else "Satrio Adjie Wicaksono, S.Kom., M.Kom."
     lect_nidn = lect_row["lecturer_nidn"] if lect_row else "2310"
 
-    ws.merge_cells("A3:V3")
+    ws.merge_cells(f"A3:{last_col_letter}3")
     course_name = course.get("name", "Manajemen Proyek TI")
     course_code = course.get("code", "TIF-701")
     ws["A3"] = f"Mata Kuliah: {course_name} ({course_code}) | Kelas: {display_cc} | Dosen: {lect_name} (NIDN: {lect_nidn})"
@@ -101,7 +103,6 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
     for col_idx, h in enumerate(headers, 1):
         cell = ws.cell(row=row_num, column=col_idx, value=h)
         cell.font = HEADER_FONT
-        cell.fill = NAVY_FILL
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         cell.border = thin_border
 
@@ -117,14 +118,6 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
     conn.close()
 
     # 3. Data Rows
-    GREEN_FILL = PatternFill(start_color="DCFCE7", end_color="DCFCE7", fill_type="solid")
-    YELLOW_FILL = PatternFill(start_color="FEF9C3", end_color="FEF9C3", fill_type="solid")
-    RED_FILL = PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid")
-    
-    GREEN_FONT = Font(name="Calibri", size=10, bold=True, color="166534")
-    YELLOW_FONT = Font(name="Calibri", size=10, bold=True, color="854D0E")
-    RED_FONT = Font(name="Calibri", size=10, bold=True, color="991B1B")
-
     for idx, st in enumerate(students_stats, 1):
         row_num += 1
         ws.row_dimensions[row_num].height = 20
@@ -139,7 +132,7 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
 
         c_nim = ws.cell(row=row_num, column=2, value=nim)
         c_nim.alignment = Alignment(horizontal="center", vertical="center")
-        c_nim.font = Font(name="Calibri", size=10, bold=True, color="1E40AF")
+        c_nim.font = BOLD_FONT
         c_nim.border = thin_border
 
         c_name = ws.cell(row=row_num, column=3, value=name)
@@ -147,21 +140,17 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
         c_name.font = NORMAL_FONT
         c_name.border = thin_border
 
-        # Meeting attendance cols
+        # Meeting attendance cols: hanya 2 status (Hadir = ✓ hitam, Tidak Hadir = X merah)
         col_offset = 4
         for m in meetings:
             m_id = m["id"]
-            stat = att_dict.get((nim, m_id), "-")
-            short_stat = "H" if stat == "Hadir" else ("I" if stat == "Izin" else ("S" if stat == "Sakit" else "-"))
+            stat = att_dict.get((nim, m_id), "Tidak Hadir")
+            is_present = (stat == "Hadir")
+            short_stat = "✓" if is_present else "X"
             cell_att = ws.cell(row=row_num, column=col_offset, value=short_stat)
             cell_att.alignment = Alignment(horizontal="center", vertical="center")
             cell_att.border = thin_border
-            if short_stat == "H":
-                cell_att.font = Font(name="Calibri", size=10, bold=True, color="166534")
-            elif short_stat in ["I", "S"]:
-                cell_att.font = Font(name="Calibri", size=10, bold=False, color="1D4ED8")
-            else:
-                cell_att.font = Font(name="Calibri", size=10, color="94A3B8")
+            cell_att.font = CHECK_FONT if is_present else CROSS_RED_FONT
             col_offset += 1
 
         # Summary columns
