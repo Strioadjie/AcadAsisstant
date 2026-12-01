@@ -54,3 +54,6 @@ execution_traces.jsonl
 
 # Dokumentasi internal (tidak diunggah ke GitHub)
 docs/
+
+# Data mahasiswa & sample KTM pribadi
+backend/data/
