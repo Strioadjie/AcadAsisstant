@@ -33,21 +33,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <style>
-    /* Custom Scrollbar */
+    /* Custom Scrollbar (Biru-Putih MyUnpam) */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F1F5F9;
+      background: #EBF4FF;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #90CAF9;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #1888E8;
     }
 
     /* KTM Scanner HUD Corners & Laser Sweep */
@@ -95,6 +95,175 @@
           font-size: 16px !important;
         }
       }
+    }
+
+    /* =====================================================================
+       MYUNPAM THEME OVERRIDE: BIRU (#1888E8) + PUTIH (#FFFFFF) + TEKS HITAM
+       Tanpa abu-abu, tanpa warna-warni berlebih, kontras terjaga aman
+       ===================================================================== */
+    body, html {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    #mainAppContainerCard,
+    #leftSidebarNav,
+    #rightRailPanel {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    #mainAppContainerCard > main {
+      background-color: #F4F9FF !important;
+      color: #000000 !important;
+    }
+    #mainAppContainerCard {
+      border-color: #BFDBFE !important;
+    }
+    #leftSidebarNav {
+      border-right-color: #BFDBFE !important;
+    }
+    #rightRailPanel {
+      border-left-color: #BFDBFE !important;
+    }
+
+    /* 1. Seluruh teks pudar / abu-abu -> HITAM PEKAT (#000000) */
+    [class*="text-slate-"],
+    [class*="text-gray-"],
+    [class*="text-zinc-"],
+    [class*="text-neutral-"],
+    [class*="text-\[#64748B\]"],
+    [class*="text-\[#475569\]"],
+    [class*="text-\[#334155\]"] {
+      color: #000000 !important;
+    }
+
+    /* 2. Hilangkan background abu-abu -> Putih bersih */
+    .bg-slate-50, .bg-slate-100, .bg-slate-200,
+    .bg-gray-50, .bg-gray-100, .bg-gray-200,
+    .bg-\[\#F8FAFC\], .bg-\[\#F1F5F9\],
+    .bg-slate-50\/50, .bg-slate-50\/60, .bg-slate-50\/80 {
+      background-color: #FFFFFF !important;
+    }
+
+    /* 3. Border abu-abu -> Biru lembut MyUnpam */
+    [class*="border-slate-"], [class*="border-gray-"] {
+      border-color: #BFDBFE !important;
+    }
+
+    /* 4. Hilangkan badge/banner warna-warni (amber, emerald, green, purple, indigo, cyan, teal, violet) */
+    div[class*="bg-amber-"], span[class*="bg-amber-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5), p[class*="bg-amber-"],
+    div[class*="bg-emerald-"], span[class*="bg-emerald-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5), p[class*="bg-emerald-"],
+    div[class*="bg-green-"], span[class*="bg-green-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-purple-"], span[class*="bg-purple-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-indigo-"], span[class*="bg-indigo-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-cyan-"], span[class*="bg-cyan-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-teal-"], span[class*="bg-teal-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-violet-"], span[class*="bg-violet-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    div[class*="bg-yellow-"], span[class*="bg-yellow-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
+    tr[class*="bg-amber-"], td[class*="bg-amber-"] {
+      background-color: #E3F2FD !important;
+      border-color: #90CAF9 !important;
+      color: #000000 !important;
+    }
+    [class*="text-amber-"], [class*="text-emerald-"], [class*="text-green-"],
+    [class*="text-purple-"], [class*="text-indigo-"], [class*="text-cyan-"],
+    [class*="text-teal-"], [class*="text-violet-"], [class*="text-yellow-"] {
+      color: #000000 !important;
+    }
+    /* Titik indikator aktif memakai biru MyUnpam */
+    span.bg-emerald-500, span.bg-amber-500 {
+      background-color: #1888E8 !important;
+    }
+
+    /* 5. Seragamkan seluruh tombol & blok aksi biru -> Biru MyUnpam (#1888E8) teks putih */
+    .bg-blue-600, .bg-blue-700, .bg-\[\#1D4ED8\], .bg-\[\#1E3A8A\],
+    button.bg-\[\#1888E8\], button.bg-indigo-600, button.bg-emerald-600, button.bg-purple-600,
+    button.bg-slate-800, button.bg-slate-900, button.bg-amber-100, button.bg-amber-50 {
+      background-color: #1888E8 !important;
+      border-color: #1565C0 !important;
+      color: #FFFFFF !important;
+    }
+    .bg-blue-600 *, .bg-blue-700 *, .bg-\[\#1D4ED8\] *, .bg-\[\#1E3A8A\] *,
+    button.bg-amber-100 *, button.bg-amber-50 *,
+    button.bg-indigo-600 *, button.bg-emerald-600 *, button.bg-purple-600 *,
+    button.bg-slate-800 *, button.bg-slate-900 *, button.bg-\[\#1888E8\] * {
+      color: #FFFFFF !important;
+    }
+    button.bg-blue-600:hover, button.bg-indigo-600:hover,
+    button.bg-emerald-600:hover, button.bg-purple-600:hover,
+    button.bg-slate-800:hover, button.bg-slate-900:hover,
+    button.bg-\[\#1D4ED8\]:hover, button.bg-\[\#1888E8\]:hover,
+    button.bg-amber-100:hover, button.bg-amber-50:hover {
+      background-color: #1565C0 !important;
+    }
+    /* Header tabel bersih ala MyUnpam (latar putih, teks biru/hitam tegas) */
+    table thead {
+      background-color: #FFFFFF !important;
+      border-bottom: 1.5px solid #BFDBFE !important;
+    }
+    table thead th {
+      color: #1565C0 !important;
+    }
+
+    /* Pertahankan teks putih pada elemen eksplisit text-white / banner biru / toast */
+    .text-white, .text-white *,
+    #appToast, #appToast * {
+      color: #FFFFFF !important;
+    }
+
+    /* 6. Topbar Header MyUnpam (#1888E8): kontrol di dalam kotak putih tetap teks hitam */
+    #mainTopHeader {
+      background-color: #1888E8 !important;
+      border-color: #1565C0 !important;
+      color: #FFFFFF !important;
+    }
+    #mainTopHeader #btnToggleMobileSidebar,
+    #mainTopHeader #btnNotificationBell {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(255, 255, 255, 0.38) !important;
+      color: #FFFFFF !important;
+    }
+    #mainTopHeader #btnToggleMobileSidebar svg,
+    #mainTopHeader #btnNotificationBell svg,
+    #mainTopHeader #headerLecturerProfileBtn,
+    #mainTopHeader #headerLecturerProfileBtn span,
+    #mainTopHeader #headerLecturerProfileBtn svg {
+      color: #FFFFFF !important;
+    }
+    #mainTopHeader #headerLecturerProfileBtn {
+      border-left-color: rgba(255, 255, 255, 0.35) !important;
+    }
+    #mainTopHeader #headerLecturerProfileBtn:hover {
+      background-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    #mainTopHeader .top-white-box,
+    #mainTopHeader #notificationPopover,
+    #mainTopHeader #globalSearchResults {
+      background-color: #FFFFFF !important;
+      border-color: #BFDBFE !important;
+      color: #000000 !important;
+    }
+    #mainTopHeader .top-white-box *,
+    #mainTopHeader #notificationPopover *,
+    #mainTopHeader #globalSearchResults *,
+    #mainTopHeader input,
+    #mainTopHeader select,
+    #mainTopHeader option {
+      color: #000000 !important;
+    }
+    #mainTopHeader input,
+    #mainTopHeader select {
+      background-color: #FFFFFF !important;
+    }
+
+    /* 7. Jaga kontras kamera scanner KTM tetap gelap & teks putih terbaca */
+    #webcamViewportBox,
+    #scannerCardLabel {
+      background-color: #0F172A !important;
+      color: #FFFFFF !important;
+    }
+    #webcamViewportBox #cameraPlaceholder,
+    #webcamViewportBox #cameraPlaceholder * {
+      color: #FFFFFF !important;
     }
   </style>
 
@@ -161,34 +330,34 @@
             </div>
 
             <div class="pt-1">
-              <button type="submit" id="gateLoginSubmitBtn" class="w-full bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+              <button type="submit" id="gateLoginSubmitBtn" class="w-full bg-[#1888E8] hover:bg-[#1565C0] text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 cursor-pointer">
                 <span>Masuk</span>
               </button>
             </div>
           </form>
         </div>
 
-        <div class="max-w-md w-full mx-auto pt-6 text-center text-[11px] text-slate-400">
+        <div class="max-w-md w-full mx-auto pt-6 text-center text-[11px] text-black">
           &copy; 2024 - 2026 Acad Assistant — Universitas Pamulang. All rights reserved.
         </div>
       </div>
 
       <!-- Right Column: 4-Campus Universitas Pamulang Carousel Showcase -->
-      <div class="lg:col-span-6 p-4 sm:p-6 lg:p-8 bg-slate-50/80 flex items-stretch">
-        <div class="relative w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#0F172A] border border-slate-800 shadow-sm min-h-[260px] sm:min-h-[360px] lg:min-h-[580px]">
+      <div class="lg:col-span-6 p-4 sm:p-6 lg:p-8 bg-white flex items-stretch">
+        <div class="relative w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#0F172A] border border-blue-200 shadow-sm min-h-[260px] sm:min-h-[360px] lg:min-h-[580px]">
           <img id="campusSlideImage" src="/static/images/campus_unpam_pusat.webp" alt="Gedung Kampus Universitas Pamulang" onerror="this.style.display='none'" class="w-full h-full object-cover object-center absolute inset-0 transition-opacity duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-blue-950/20"></div>
 
-          <div class="absolute top-3 right-3 sm:top-5 sm:right-5 inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-xs text-[10px] sm:text-[11px] font-bold text-slate-800 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="absolute top-3 right-3 sm:top-5 sm:right-5 inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white text-[10px] sm:text-[11px] font-bold text-black shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-[#1888E8]"></span>
             <span>Universitas Pamulang</span>
           </div>
 
           <div class="absolute inset-x-0 bottom-0 p-4 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
             <div class="text-white space-y-1 sm:space-y-1.5 max-w-md">
-              <p id="campusSlideSubtitle" class="text-[11px] sm:text-sm font-semibold text-blue-100">Kampus 1</p>
-              <h2 id="campusSlideTitle" class="text-xl sm:text-3xl font-black tracking-tight text-white inline-block border-b-4 border-amber-400 pb-1">UNPAM PUSAT</h2>
-              <p id="campusSlideDesc" class="text-[11px] sm:text-sm text-slate-200 leading-relaxed pt-1">Jl. Surya Kencana No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan, Banten 15417</p>
+              <p id="campusSlideSubtitle" class="text-[11px] sm:text-sm font-semibold text-white">Kampus 1</p>
+              <h2 id="campusSlideTitle" class="text-xl sm:text-3xl font-black tracking-tight text-white inline-block border-b-4 border-[#1888E8] pb-1">UNPAM PUSAT</h2>
+              <p id="campusSlideDesc" class="text-[11px] sm:text-sm text-white leading-relaxed pt-1">Jl. Surya Kencana No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan, Banten 15417</p>
             </div>
 
             <div id="campusSlideDots" class="flex items-center gap-2 shrink-0 pb-1">
@@ -242,32 +411,32 @@
             <span class="text-[10px] bg-blue-600 text-white font-bold px-2 py-0.5 rounded-full shrink-0">Pilih</span>
           </button>
 
-          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-white bg-blue-600 shadow-md shadow-blue-500/20 transition cursor-pointer">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-[#1565C0] bg-[#D8ECFF] transition cursor-pointer">
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
             <span>Home</span>
           </button>
 
-          <button onclick="switchTab('attendance')" id="tab-attendance" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer">
+          <button onclick="switchTab('attendance')" id="tab-attendance" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer">
             <i data-lucide="qr-code" class="w-5 h-5"></i>
             <span>Presensi</span>
           </button>
 
-          <button onclick="switchTab('autoquiz')" id="tab-autoquiz" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer">
+          <button onclick="switchTab('autoquiz')" id="tab-autoquiz" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer">
             <i data-lucide="award" class="w-5 h-5"></i>
             <span>Quiz</span>
           </button>
 
-          <button onclick="switchTab('chatbot')" id="tab-chatbot" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer">
+          <button onclick="switchTab('chatbot')" id="tab-chatbot" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer">
             <i data-lucide="bot" class="w-5 h-5"></i>
             <span>Asisten AI</span>
           </button>
 
-          <button onclick="switchTab('students')" id="tab-students" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer">
+          <button onclick="switchTab('students')" id="tab-students" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer">
             <i data-lucide="users" class="w-5 h-5"></i>
             <span>Data Mahasiswa</span>
           </button>
 
-          <button onclick="switchTab('admin')" id="tab-admin" class="hidden tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer" title="Konsol Administrator Portal Website">
+          <button onclick="switchTab('admin')" id="tab-admin" class="hidden tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer" title="Konsol Administrator Portal Website">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
             <span>Kontrol Admin</span>
           </button>
@@ -294,20 +463,20 @@
     <!-- ============================================== -->
     <!-- COLUMN 2: CENTER MAIN CONTENT AREA             -->
     <!-- ============================================== -->
-    <main class="flex-1 flex flex-col bg-[#F8FAFC] min-w-0 p-3.5 sm:p-5 lg:p-6 safe-area-pb overflow-y-auto space-y-5 sm:space-y-6 lg:h-full scrollbar-thin">
+    <main class="flex-1 flex flex-col bg-white min-w-0 p-3.5 sm:p-5 lg:p-6 safe-area-pb overflow-y-auto space-y-5 sm:space-y-6 lg:h-full scrollbar-thin">
 
       <!-- TOP BAR -->
-      <header class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 sm:gap-3 bg-white p-3 sm:p-3.5 sm:px-5 rounded-2xl border border-slate-100 shadow-xs relative z-30">
+      <header id="mainTopHeader" class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 sm:gap-3 bg-[#1888E8] text-white p-3 sm:p-3.5 sm:px-5 rounded-2xl border border-[#1565C0] relative z-30">
         
         <!-- Left: Hamburger (Mobile) + Global Quick Search -->
         <div class="flex items-center space-x-2 sm:space-x-2.5 flex-1 min-w-0">
-          <button type="button" onclick="toggleMobileSidebar()" id="btnToggleMobileSidebar" class="lg:hidden min-w-[40px] min-h-[40px] p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer shrink-0 flex items-center justify-center" title="Buka Menu Navigasi">
+          <button type="button" onclick="toggleMobileSidebar()" id="btnToggleMobileSidebar" class="lg:hidden min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/35 transition cursor-pointer shrink-0 flex items-center justify-center" title="Buka Menu Navigasi">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
-          <div class="relative w-full md:max-w-xs min-w-0">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" placeholder="Cari mahasiswa, NIM, atau menu..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition">
-            <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 max-h-64 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+          <div class="top-white-box relative w-full md:max-w-xs min-w-0 bg-white rounded-xl border border-blue-200">
+            <i data-lucide="search" class="w-4 h-4 text-black absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" placeholder="Cari mahasiswa, NIM, atau menu..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white text-xs text-black placeholder-slate-500 focus:outline-none transition">
+            <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-blue-200 rounded-2xl shadow-xl z-50 max-h-64 overflow-y-auto divide-y divide-blue-100 text-xs text-black"></div>
           </div>
         </div>
 
@@ -315,9 +484,9 @@
         <div class="flex items-center flex-wrap gap-2 text-xs justify-between md:justify-end min-w-0">
           
           <!-- Class Selector -->
-          <div class="flex items-center space-x-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 text-slate-700 min-w-0 flex-1 sm:flex-initial">
-            <span class="text-slate-400 font-bold shrink-0">Kelas:</span>
-            <select id="classSelector" onchange="switchActiveClass(this.value)" class="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer min-w-0 w-full sm:w-auto truncate">
+          <div class="top-white-box flex items-center space-x-1.5 bg-white border border-blue-200 rounded-xl px-2.5 py-1.5 text-black min-w-0 flex-1 sm:flex-initial">
+            <span class="text-black font-bold shrink-0">Kelas:</span>
+            <select id="classSelector" onchange="switchActiveClass(this.value)" class="bg-white font-bold text-black focus:outline-none cursor-pointer min-w-0 w-full sm:w-auto truncate">
               <option value="07TPLP001">07TPLP001 (30 Mhs)</option>
               <option value="07TPLP002">07TPLP002 (30 Mhs)</option>
               <option value="07TPLP003" selected>07TPLP003 (32 Mhs)</option>
@@ -327,12 +496,12 @@
           </div>
 
           <!-- Dynamic Meeting Switcher -->
-          <div class="flex items-center space-x-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 text-slate-700 min-w-0 flex-1 sm:flex-initial">
-            <span class="text-slate-400 font-medium shrink-0">Sesi:</span>
-            <select id="meetingSelect" onchange="changeActiveMeeting(this.value)" class="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer min-w-0 flex-1 sm:flex-initial max-w-full sm:max-w-[205px] truncate" title="Pilih Sesi Pertemuan Perkuliahan Aktif">
+          <div class="top-white-box flex items-center space-x-1.5 bg-white border border-blue-200 rounded-xl px-2.5 py-1.5 text-black min-w-0 flex-1 sm:flex-initial">
+            <span class="text-black font-medium shrink-0">Sesi:</span>
+            <select id="meetingSelect" onchange="changeActiveMeeting(this.value)" class="bg-white font-bold text-black focus:outline-none cursor-pointer min-w-0 flex-1 sm:flex-initial max-w-full sm:max-w-[205px] truncate" title="Pilih Sesi Pertemuan Perkuliahan Aktif">
               <option value="">Memuat sesi...</option>
             </select>
-            <button type="button" onclick="openEditMeetingTopicModal()" title="Atur / Isi Topik Materi Pertemuan Ini" class="text-slate-400 hover:text-blue-600 p-0.5 rounded transition cursor-pointer shrink-0">
+            <button type="button" onclick="openEditMeetingTopicModal()" title="Atur / Isi Topik Materi Pertemuan Ini" class="text-black hover:text-[#1888E8] p-0.5 rounded transition cursor-pointer shrink-0">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -340,27 +509,27 @@
           <div class="flex items-center gap-1.5 shrink-0 ml-auto md:ml-0">
             <!-- Notification Bell & Popover -->
             <div class="relative">
-              <button type="button" onclick="toggleNotificationPopover()" id="btnNotificationBell" title="Notifikasi Status Akademik" class="relative min-w-[36px] min-h-[36px] p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-slate-50 border border-transparent hover:border-slate-200 transition cursor-pointer flex items-center justify-center">
+              <button type="button" onclick="toggleNotificationPopover()" id="btnNotificationBell" title="Notifikasi Status Akademik" class="relative min-w-[36px] min-h-[36px] p-2 rounded-xl text-white hover:bg-white/20 border border-white/35 transition cursor-pointer flex items-center justify-center">
                 <i data-lucide="bell" class="w-4 h-4"></i>
-                <span id="notifDotBadge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white"></span>
+                <span id="notifDotBadge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-white ring-2 ring-[#1888E8]"></span>
               </button>
-              <div id="notificationPopover" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-20 sm:top-full sm:mt-2 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-4 space-y-3 text-xs">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span class="font-extrabold text-slate-900">Informasi Sesi &amp; Notifikasi</span>
-                  <button type="button" onclick="toggleNotificationPopover(false)" class="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer">
+              <div id="notificationPopover" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-20 sm:top-full sm:mt-2 sm:w-80 bg-white border border-blue-200 rounded-2xl shadow-xl z-50 p-4 space-y-3 text-xs text-black">
+                <div class="flex items-center justify-between border-b border-blue-100 pb-2">
+                  <span class="font-extrabold text-black">Informasi Sesi &amp; Notifikasi</span>
+                  <button type="button" onclick="toggleNotificationPopover(false)" class="text-black hover:text-[#1888E8] p-0.5 cursor-pointer">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
-                <div id="notificationPopoverList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                <div id="notificationPopoverList" class="space-y-2 max-h-60 overflow-y-auto text-black"></div>
               </div>
             </div>
 
             <!-- Lecturer Profile Pill (Klik untuk Tampilkan / Sembunyikan Profil Dosen & Info di Panel Kanan) -->
-            <button type="button" id="headerLecturerProfileBtn" onclick="toggleRightPanel()" title="Klik untuk menampilkan atau menyembunyikan Profil Dosen &amp; Info" class="flex items-center space-x-2 pl-2 pr-2 sm:pr-2.5 py-1 border-l border-slate-100 hover:bg-blue-50/70 rounded-xl transition cursor-pointer shrink-0">
-              <img id="headerLecturerAvatar" src="" alt="Avatar Dosen" class="w-8 h-8 rounded-full object-cover ring-2 ring-blue-100 shrink-0 bg-blue-50">
+            <button type="button" id="headerLecturerProfileBtn" onclick="toggleRightPanel()" title="Klik untuk menampilkan atau menyembunyikan Profil Dosen &amp; Info" class="flex items-center space-x-2 pl-2.5 pr-2 sm:pr-2.5 py-1 border-l border-white/35 hover:bg-white/15 rounded-xl transition cursor-pointer shrink-0 text-white">
+              <img id="headerLecturerAvatar" src="" alt="Avatar Dosen" class="w-8 h-8 rounded-full object-cover ring-2 ring-white shrink-0 bg-white">
               <div class="text-left hidden sm:block">
-                <span id="headerLecturerName" class="text-xs font-bold text-slate-800 block leading-tight truncate max-w-[160px] lg:max-w-[210px]">Satrio Adjie Wicaksono, S.Kom., M.Kom.</span>
-                <span class="text-[10px] text-blue-600 font-semibold flex items-center gap-1">
+                <span id="headerLecturerName" class="text-xs font-bold text-white block leading-tight truncate max-w-[160px] lg:max-w-[210px]">Satrio Adjie Wicaksono, S.Kom., M.Kom.</span>
+                <span class="text-[10px] text-white font-semibold flex items-center gap-1">
                   <span>Profil &amp; Info</span>
                   <i id="headerLecturerChevron" data-lucide="panel-right" class="w-3 h-3 transition-transform"></i>
                 </span>
@@ -375,8 +544,8 @@
       <div class="space-y-5 sm:space-y-6 pt-1 sm:pt-2">
         <section id="view-dashboard" class="tab-content space-y-5 sm:space-y-6">
 
-      <!-- HERO GREETING BANNER -->
-      <div class="w-full relative overflow-hidden rounded-2xl bg-[#1E3A8A] border border-blue-900/40 p-4 sm:p-6 lg:p-7 text-white shadow-xs">
+      <!-- HERO GREETING BANNER (MYUNPAM BLUE) -->
+      <div class="w-full relative overflow-hidden rounded-2xl bg-[#1888E8] border border-[#1565C0] p-4 sm:p-6 lg:p-7 text-white shadow-xs">
 
         <div class="relative z-10 space-y-2 max-w-2xl">
           <div class="flex items-start sm:items-center space-x-2.5">
@@ -641,77 +810,41 @@
           <span id="specAttendanceSessionBadge" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-xl">Sesi Pertemuan Aktif</span>
         </div>
 
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           
-          <!-- Ring 1: Hadir (Emerald Green #10B981) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col items-center justify-center text-center">
+          <!-- Ring 1: Hadir (MyUnpam Blue #1888E8) -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 flex flex-col items-center justify-center text-center">
             <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
               <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#F1F5F9" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleHadir" cx="50" cy="50" r="38" stroke="#10B981" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
+                <circle cx="50" cy="50" r="38" stroke="#E3F2FD" stroke-width="8" fill="transparent"></circle>
+                <circle id="specCircleHadir" cx="50" cy="50" r="38" stroke="#1888E8" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specHadirCount" class="text-2xl sm:text-3xl font-black text-slate-800">0</span>
+                <span id="specHadirCount" class="text-2xl sm:text-3xl font-black text-black">0</span>
               </div>
             </div>
             <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-              <span id="specRatioHadir" class="text-xs font-bold text-slate-700">0/32</span>
-              <span class="text-[11px] text-slate-400 font-medium">Hadir</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1888E8]"></span>
+              <span id="specRatioHadir" class="text-xs font-bold text-black">0/32</span>
+              <span class="text-[11px] text-black font-semibold">Hadir</span>
             </div>
           </div>
 
-          <!-- Ring 2: Sakit (Amber Yellow #EAB308) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col items-center justify-center text-center">
+          <!-- Ring 2: Tidak Hadir (Red Accent #DC2626) -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 flex flex-col items-center justify-center text-center">
             <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
               <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#F1F5F9" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleSakit" cx="50" cy="50" r="38" stroke="#EAB308" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
+                <circle cx="50" cy="50" r="38" stroke="#E3F2FD" stroke-width="8" fill="transparent"></circle>
+                <circle id="specCircleAlpa" cx="50" cy="50" r="38" stroke="#DC2626" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specSakitCount" class="text-2xl sm:text-3xl font-black text-slate-800">0</span>
+                <span id="specAlpaCount" class="text-2xl sm:text-3xl font-black text-black">0</span>
               </div>
             </div>
             <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#EAB308]"></span>
-              <span id="specRatioSakit" class="text-xs font-bold text-slate-700">0/32</span>
-              <span class="text-[11px] text-slate-400 font-medium">Sakit</span>
-            </div>
-          </div>
-
-          <!-- Ring 3: Izin (Cyan #06B6D4) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col items-center justify-center text-center">
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-              <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#F1F5F9" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleIzin" cx="50" cy="50" r="38" stroke="#06B6D4" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specIzinCount" class="text-2xl sm:text-3xl font-black text-slate-800">0</span>
-              </div>
-            </div>
-            <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#06B6D4]"></span>
-              <span id="specRatioIzin" class="text-xs font-bold text-slate-700">0/32</span>
-              <span class="text-[11px] text-slate-400 font-medium">Izin</span>
-            </div>
-          </div>
-
-          <!-- Ring 4: Alpa / Belum Hadir (Rose Red #EF4444) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col items-center justify-center text-center">
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-              <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#F1F5F9" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleAlpa" cx="50" cy="50" r="38" stroke="#EF4444" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specAlpaCount" class="text-2xl sm:text-3xl font-black text-slate-800">0</span>
-              </div>
-            </div>
-            <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>
-              <span id="specRatioAlpa" class="text-xs font-bold text-slate-700">0/32</span>
-              <span class="text-[11px] text-slate-400 font-medium">Belum Hadir</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
+              <span id="specRatioAlpa" class="text-xs font-bold text-black">0/32</span>
+              <span class="text-[11px] text-black font-semibold">Tidak Hadir</span>
             </div>
           </div>
 
@@ -853,16 +986,16 @@
                   <select id="resetStudentSelector" class="bg-transparent text-amber-800 font-bold focus:outline-none min-w-0 flex-1 sm:max-w-[160px] truncate cursor-pointer text-xs">
                     <!-- Populated via JS with 32 students -->
                   </select>
-                  <button onclick="resetSelectedStudent()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2 py-0.5 rounded-lg text-[11px] border border-amber-200 transition shadow-2xs shrink-0" title="Reset mahasiswa yang dipilih ke Belum Hadir">
+                  <button onclick="resetSelectedStudent()" class="bg-[#1888E8] hover:bg-[#1565C0] text-white font-bold px-2.5 py-0.5 rounded-lg text-[11px] border border-[#1565C0] transition shadow-2xs shrink-0 cursor-pointer" title="Reset mahasiswa yang dipilih ke Tidak Hadir">
                     Reset
                   </button>
                 </div>
 
-                <button onclick="resetAllAttendance()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 transition flex items-center space-x-1 shrink-0" title="Reset seluruh mahasiswa sesi ini ke Belum Hadir">
+                <button onclick="resetAllAttendance()" class="text-xs bg-white hover:bg-[#E3F2FD] text-black font-bold px-2.5 py-1.5 rounded-xl border border-blue-200 transition flex items-center space-x-1 shrink-0 cursor-pointer" title="Reset seluruh mahasiswa sesi ini ke Tidak Hadir">
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                   <span>Reset Semua</span>
                 </button>
-                <button id="cameraToggleBtn" onclick="toggleWebcam()" class="text-xs flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-1.5 rounded-xl transition shadow-xs shrink-0">
+                <button id="cameraToggleBtn" onclick="toggleWebcam()" class="text-xs flex items-center space-x-1.5 bg-[#1888E8] hover:bg-[#1565C0] text-white font-bold px-3.5 py-1.5 rounded-xl transition shadow-xs shrink-0 cursor-pointer">
                   <i data-lucide="video" class="w-3.5 h-3.5"></i>
                   <span id="cameraBtnText">Aktifkan Kamera</span>
                 </button>
@@ -870,7 +1003,7 @@
             </div>
 
             <!-- Viewport Container with HUD Frame -->
-            <div class="relative w-full min-h-[240px] sm:min-h-[280px] aspect-[4/3] sm:aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-300 flex items-center justify-center shadow-inner">
+            <div id="webcamViewportBox" class="relative w-full min-h-[240px] sm:min-h-[280px] aspect-[4/3] sm:aspect-video bg-[#0F172A] rounded-2xl overflow-hidden border border-blue-200 flex items-center justify-center shadow-inner">
               <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
               <canvas id="captureCanvas" class="hidden"></canvas>
               
@@ -1566,7 +1699,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">Administrator</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1888E8] text-white text-[10px] font-bold uppercase tracking-wider">Administrator</span>
             <span id="adminSessionActorBadge" class="text-[11px] font-mono text-slate-500">Akun: admin</span>
           </div>
           <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Kontrol Portal &amp; Manajemen Akun Dosen</h2>
@@ -1633,7 +1766,7 @@
                 <option value="admin">Administrator (admin)</option>
               </select>
             </div>
-            <button type="button" onclick="openAdminLecturerModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0">
+            <button type="button" onclick="openAdminLecturerModal()" class="px-4 py-2 rounded-xl bg-[#1888E8] hover:bg-[#1565C0] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0">
               <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
               <span>Tambah Akun</span>
             </button>
@@ -1670,7 +1803,7 @@
                 <i data-lucide="calendar-sync" class="w-3.5 h-3.5"></i>
                 <span>Ganti Semester</span>
               </button>
-              <button type="button" onclick="openAdminClassModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+              <button type="button" onclick="openAdminClassModal()" class="px-4 py-2 rounded-xl bg-[#1888E8] hover:bg-[#1565C0] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
                 <span>Tambah Kelas</span>
               </button>

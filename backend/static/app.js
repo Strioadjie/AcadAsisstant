@@ -13,10 +13,10 @@ function fillLecturerLogin(nidn, pass) {
 }
 window.fillLecturerLogin = fillLecturerLogin;
 
-// Configure Chart.js for Dark Chocolate Theme with Crisp White/Ivory Text
+// Configure Chart.js for MyUnpam Blue-White & Black Text Theme
 if (typeof Chart !== 'undefined') {
-  Chart.defaults.color = '#64748b';
-  Chart.defaults.borderColor = 'rgba(226, 232, 240, 0.8)';
+  Chart.defaults.color = '#000000';
+  Chart.defaults.borderColor = 'rgba(24, 136, 232, 0.14)';
 }
 // ============================================================================
 // UNIVERSAL CUSTOM POPUP & MODAL SYSTEM (REPLACES BROWSER LOCALHOST:8000 ALERTS)
@@ -1282,14 +1282,14 @@ function switchTab(tabId) {
     }, 60);
   }
 
-  // Update nav buttons (Acad Assistant sidebar styling)
+  // Update nav buttons (MyUnpam sidebar styling: putih bersih, teks hitam, aktif biru muda)
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-slate-500 hover:text-blue-600 hover:bg-blue-50/70 transition cursor-pointer";
+    btn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer";
   });
   syncAdminRoleVisibility();
   const activeBtn = document.getElementById(`tab-${tabId}`);
   if (activeBtn && !activeBtn.classList.contains("hidden")) {
-    activeBtn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-white bg-blue-600 shadow-md shadow-blue-500/20 transition cursor-pointer";
+    activeBtn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-[#1565C0] bg-[#D8ECFF] transition cursor-pointer";
   }
 
   // Hide all sections, show active
@@ -1372,9 +1372,7 @@ function updateAttendanceDonutsFromStats(specData) {
   const att = specData.attendance;
   const total = att.total_students || 32;
   const hadir = att.hadir || 0;
-  const sakit = att.sakit || 0;
-  const izin = att.izin || 0;
-  const alpa = att.alpa || 0;
+  const tidakHadir = Math.max(0, total - hadir);
   const circum = 238.76;
 
   const setRing = (countId, ratioId, circleId, val) => {
@@ -1391,9 +1389,7 @@ function updateAttendanceDonutsFromStats(specData) {
   };
 
   setRing("specHadirCount", "specRatioHadir", "specCircleHadir", hadir);
-  setRing("specSakitCount", "specRatioSakit", "specCircleSakit", sakit);
-  setRing("specIzinCount", "specRatioIzin", "specCircleIzin", izin);
-  setRing("specAlpaCount", "specRatioAlpa", "specCircleAlpa", alpa);
+  setRing("specAlpaCount", "specRatioAlpa", "specCircleAlpa", tidakHadir);
 
   const badge = document.getElementById("specAttendanceSessionBadge");
   if (badge && specData.meeting) {
@@ -1490,12 +1486,12 @@ function renderAttendanceChart(trends) {
         {
           label: "Persentase Kehadiran (%)",
           data: dataPoints,
-          borderColor: "#2563eb",
-          backgroundColor: "rgba(37, 99, 235, 0.12)",
+          borderColor: "#1888E8",
+          backgroundColor: "rgba(24, 136, 232, 0.14)",
           borderWidth: 2.5,
           tension: 0.35,
           fill: true,
-          pointBackgroundColor: "#2563eb",
+          pointBackgroundColor: "#1888E8",
           pointRadius: 4.5,
           pointHoverRadius: 6
         }
@@ -1516,12 +1512,12 @@ function renderAttendanceChart(trends) {
         y: {
           min: 0,
           max: 100,
-          grid: { color: "rgba(0, 0, 0, 0.06)" },
-          ticks: { color: "#64748b", callback: (val) => `${val}%` }
+          grid: { color: "rgba(24, 136, 232, 0.12)" },
+          ticks: { color: "#000000", callback: (val) => `${val}%` }
         },
         x: {
-          grid: { color: "rgba(0, 0, 0, 0.06)" },
-          ticks: { color: "#64748b" }
+          grid: { color: "rgba(24, 136, 232, 0.12)" },
+          ticks: { color: "#000000" }
         }
       }
     }
@@ -1551,7 +1547,7 @@ function renderQuizMasteryChart(quizPerf, trends = []) {
     const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
     return Math.round(avg * 10) / 10;
   });
-  const bgColors = scores.map((s) => (s !== null && s < 50.0) ? "rgba(244, 63, 94, 0.78)" : "rgba(99, 102, 241, 0.80)");
+  const bgColors = scores.map((s) => (s !== null && s < 50.0) ? "rgba(220, 38, 38, 0.85)" : "rgba(24, 136, 232, 0.85)");
 
   if (quizMasteryChartInstance) {
     quizMasteryChartInstance.destroy();
@@ -1587,12 +1583,12 @@ function renderQuizMasteryChart(quizPerf, trends = []) {
         y: {
           min: 0,
           max: 100,
-          grid: { color: "rgba(0, 0, 0, 0.06)" },
-          ticks: { color: "#64748b", callback: (val) => `${val}%` }
+          grid: { color: "rgba(24, 136, 232, 0.12)" },
+          ticks: { color: "#000000", callback: (val) => `${val}%` }
         },
         x: {
           grid: { display: false },
-          ticks: { color: "#64748b" }
+          ticks: { color: "#000000" }
         }
       }
     }
@@ -2087,20 +2083,20 @@ async function resetStudentByNim(nim, name = "Mahasiswa") {
     });
     const json = await res.json();
 
-    // Reset alert card back to standby (White card with high-contrast text)
+    // Reset alert card back to standby (White card with crisp black text)
     const card = document.getElementById("attendanceAlertCard");
-    card.className = "bg-white border border-slate-200 rounded-xl p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition shadow-xs";
+    card.className = "bg-white border border-blue-200 rounded-xl p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition shadow-xs";
     document.getElementById("alertHeadline").textContent = `Presensi ${name} Siap Diuji Ulang`;
-    document.getElementById("alertHeadline").className = "text-base font-bold text-amber-700";
-    document.getElementById("alertSubtext").textContent = `Status ${name} (${nim}) telah diubah menjadi 'Belum Hadir'. Silakan arahkan KTM fisik ke kamera untuk uji coba scan!`;
-    document.getElementById("alertSubtext").className = "text-xs text-slate-600 mt-1";
+    document.getElementById("alertHeadline").className = "text-base font-bold text-[#1888E8]";
+    document.getElementById("alertSubtext").textContent = `Status ${name} (${nim}) telah diubah menjadi 'Tidak Hadir'. Silakan arahkan KTM fisik ke kamera untuk uji coba scan!`;
+    document.getElementById("alertSubtext").className = "text-xs text-black mt-1";
     document.getElementById("alertStudentDetails").classList.add("hidden");
     const rawTokensReset = document.getElementById("rawOcrTokens");
     if (rawTokensReset) rawTokensReset.innerHTML = "";
     const ocrLatencyReset = document.getElementById("ocrLatency");
     if (ocrLatencyReset) ocrLatencyReset.textContent = "Waktu proses: -- ms";
     document.getElementById("scanStatusBadge").textContent = "Siap Pindai";
-    document.getElementById("scanStatusBadge").className = "text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded font-medium border border-slate-300";
+    document.getElementById("scanStatusBadge").className = "text-xs bg-white text-black px-2.5 py-0.5 rounded font-medium border border-blue-200";
 
     isCardLocked = false;
     lockedCardNim = null;
@@ -2113,7 +2109,7 @@ async function resetStudentByNim(nim, name = "Mahasiswa") {
       currentScannedStudentNim = null;
     }
     if (activeRosterByNim[String(nim).trim()]) {
-      activeRosterByNim[String(nim).trim()].status = "Belum Hadir";
+      activeRosterByNim[String(nim).trim()].status = "Tidak Hadir";
       activeRosterByNim[String(nim).trim()].timestamp = "";
     }
     scannerLoopEpoch++;
@@ -2143,21 +2139,21 @@ async function resetCurrentlyScannedStudent() {
 }
 
 async function resetAllAttendance() {
-  const ok = await window.showAppConfirm("Reset status kehadiran SELURUH 32 mahasiswa sesi ini ke 'Belum Hadir'?", "Konfirmasi Reset Presensi", "Ya, Reset", "Batal");
+  const ok = await window.showAppConfirm("Reset status kehadiran SELURUH 32 mahasiswa sesi ini ke 'Tidak Hadir'?", "Konfirmasi Reset Presensi", "Ya, Reset", "Batal");
   if (!ok) return;
   try {
     await fetch(`/api/attendance/reset-meeting?meeting_id=${activeMeetingId}`, { method: "POST" });
     
-    // Reset alert card (Dark chocolate luxury card)
+    // Reset alert card (White card & black text)
     const card = document.getElementById("attendanceAlertCard");
-    card.className = "bg-white border-2 border-slate-200 rounded-2xl p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition shadow-xs";
+    card.className = "bg-white border-2 border-blue-200 rounded-2xl p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition shadow-xs";
     document.getElementById("alertHeadline").textContent = "Semua Mahasiswa Siap Diuji Ulang";
-    document.getElementById("alertHeadline").className = "text-base font-bold text-emerald-700";
-    document.getElementById("alertSubtext").textContent = "Seluruh 32 mahasiswa kini berstatus 'Belum Hadir'. Silakan pindai KTM kartu mana pun!";
-    document.getElementById("alertSubtext").className = "text-xs text-slate-600 mt-1";
+    document.getElementById("alertHeadline").className = "text-base font-bold text-[#1888E8]";
+    document.getElementById("alertSubtext").textContent = "Seluruh 32 mahasiswa kini berstatus 'Tidak Hadir'. Silakan pindai KTM kartu mana pun!";
+    document.getElementById("alertSubtext").className = "text-xs text-black mt-1";
     document.getElementById("alertStudentDetails").classList.add("hidden");
     const rawTokensReset = document.getElementById("rawOcrTokens");
-    if (rawTokensReset) rawTokensReset.innerHTML = `<span class="text-slate-400 italic">Menunggu kartu KTM...</span>`;
+    if (rawTokensReset) rawTokensReset.innerHTML = `<span class="text-black italic">Menunggu kartu KTM...</span>`;
     const latReset = document.getElementById("ocrLatency");
     if (latReset) latReset.textContent = "Waktu proses: -- ms";
 
@@ -2168,7 +2164,7 @@ async function resetAllAttendance() {
     currentScannedStudentNim = null;
     lastVerifiedStudent = null;
     Object.values(activeRosterByNim).forEach((entry) => {
-      entry.status = "Belum Hadir";
+      entry.status = "Tidak Hadir";
       entry.timestamp = "";
       entry.method = "";
     });
@@ -2178,7 +2174,7 @@ async function resetAllAttendance() {
 
     loadAttendanceTable();
     scheduleDashboardRefresh(0);
-    alert("Seluruh 32 mahasiswa sesi ini berhasil direset ke 'Belum Hadir'.");
+    alert("Seluruh 32 mahasiswa sesi ini berhasil direset ke 'Tidak Hadir'.");
   } catch (err) {
     alert("Gagal reset: " + err.message);
   }
@@ -4314,20 +4310,23 @@ function applyStudentClusterStats(d, fromMeetingFetch = false) {
   const h5 = document.getElementById("stuCol5Header");
   const h6 = document.getElementById("stuCol6Header");
 
+  const btnRawan = document.getElementById("filterBtnRawanD");
   if (currentStudentMeetingFilter) {
     const mf = currentStudentMeetingFilter;
     const mc = mf.counts || {};
     const mNo = mf.meeting_no;
-    if (elTot) elTot.textContent = d.total_students || allStudentsList.length || 0;
-    if (elAman) elAman.textContent = mc.hadir || 0;
-    if (elRawan) elRawan.textContent = (mc.izin || 0) + (mc.sakit || 0);
-    if (elNilaiE) elNilaiE.textContent = mc.belum_hadir || 0;
+    const totalStu = d.total_students || allStudentsList.length || 0;
+    const hadirCnt = mc.hadir || 0;
+    const tidakHadirCnt = Math.max(0, totalStu - hadirCnt);
+    if (elTot) elTot.textContent = totalStu;
+    if (elAman) elAman.textContent = hadirCnt;
+    if (btnRawan) btnRawan.classList.add("hidden");
+    if (elNilaiE) elNilaiE.textContent = tidakHadirCnt;
 
     if (barLabel) barLabel.textContent = "Filter Kehadiran:";
     if (lAll) lAll.textContent = "Semua";
     if (lAman) lAman.textContent = "Hadir";
-    if (lRawan) lRawan.textContent = "Izin / Sakit";
-    if (lNilaiE) lNilaiE.textContent = "Belum Hadir";
+    if (lNilaiE) lNilaiE.textContent = "Tidak Hadir";
 
     if (h4) h4.textContent = `Absensi (P${mNo})`;
     if (h5) h5.textContent = "Waktu & Metode";
@@ -4336,13 +4335,14 @@ function applyStudentClusterStats(d, fromMeetingFetch = false) {
     const qzCount = Array.isArray(mf.quizzes) ? mf.quizzes.length : 0;
     const topicTxt = mf.topic ? ` • ${mf.topic}` : "";
     const quizInfo = qzCount > 0
-      ? `Kuis: ${mf.quizzes[0].quiz_code} (${mc.quiz_submitted || 0}/${d.total_students || allStudentsList.length} selesai)`
+      ? `Kuis: ${mf.quizzes[0].quiz_code} (${mc.quiz_submitted || 0}/${totalStu} selesai)`
       : "Belum ada kuis pada sesi ini";
     if (subEl) subEl.textContent = `Detail Absensi & Nilai Kuis Pertemuan ${mNo}${topicTxt} — ${quizInfo}`;
-    if (metaBadgeEl) metaBadgeEl.innerHTML = `Kuis P${mNo}: <strong id="tab6QuizzesHeld" class="text-slate-800">${qzCount > 0 ? `${mc.quiz_submitted || 0} Selesai` : "Belum Ada"}</strong>`;
+    if (metaBadgeEl) metaBadgeEl.innerHTML = `Kuis P${mNo}: <strong id="tab6QuizzesHeld" class="text-black">${qzCount > 0 ? `${mc.quiz_submitted || 0} Selesai` : "Belum Ada"}</strong>`;
   } else {
     const counts = d.counts || {};
     const clusters = d.clusters || {};
+    if (btnRawan) btnRawan.classList.remove("hidden");
     if (elTot) elTot.textContent = d.total_students || 32;
     if (elAman) elAman.textContent = counts.mastered ?? (clusters.Mastered ? clusters.Mastered.length : 0);
     if (elRawan) elRawan.textContent = counts.borderline ?? (clusters.Borderline ? clusters.Borderline.length : 0);
@@ -4359,7 +4359,7 @@ function applyStudentClusterStats(d, fromMeetingFetch = false) {
     if (h6) h6.textContent = "Kategori Capaian";
 
     if (subEl) subEl.textContent = "Rekap presensi, rerata kuis, dan kategori capaian mahasiswa";
-    if (metaBadgeEl) metaBadgeEl.innerHTML = `Total Kuis Terlaksana: <strong id="tab6QuizzesHeld" class="text-slate-800">${tab6QuizzesHeldCount}</strong>`;
+    if (metaBadgeEl) metaBadgeEl.innerHTML = `Total Kuis Terlaksana: <strong id="tab6QuizzesHeld" class="text-black">${tab6QuizzesHeldCount}</strong>`;
     else if (elQz) elQz.textContent = tab6QuizzesHeldCount;
   }
 
@@ -4383,7 +4383,7 @@ async function loadAllStudents() {
 function setStudentRiskFilter(category) {
   tab6ActiveRiskFilter = category;
   
-  // Update button highlights
+  // Update button highlights (MyUnpam Blue-White)
   const btns = {
     all: document.getElementById("filterBtnAll"),
     aman: document.getElementById("filterBtnAman"),
@@ -4393,10 +4393,11 @@ function setStudentRiskFilter(category) {
   
   Object.keys(btns).forEach(k => {
     if (btns[k]) {
+      const isHidden = btns[k].classList.contains("hidden");
       if (k === category) {
-        btns[k].className = "px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white shadow-xs cursor-pointer";
+        btns[k].className = "px-3 py-1.5 rounded-lg font-bold bg-[#1888E8] text-white cursor-pointer" + (isHidden ? " hidden" : "");
       } else {
-        btns[k].className = "px-3 py-1.5 rounded-lg font-bold bg-white text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 border border-slate-200 transition cursor-pointer";
+        btns[k].className = "px-3 py-1.5 rounded-lg font-bold bg-white text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] border border-blue-200 transition cursor-pointer" + (isHidden ? " hidden" : "");
       }
     }
   });
@@ -4409,10 +4410,8 @@ function applyStudentFilter() {
   if (currentStudentMeetingFilter) {
     if (tab6ActiveRiskFilter === "aman") {
       list = allStudentsList.filter(s => s.meeting_attendance_status === "Hadir");
-    } else if (tab6ActiveRiskFilter === "rawan_d") {
-      list = allStudentsList.filter(s => s.meeting_attendance_status === "Izin" || s.meeting_attendance_status === "Sakit");
     } else if (tab6ActiveRiskFilter === "nilai_e") {
-      list = allStudentsList.filter(s => !["Hadir", "Izin", "Sakit"].includes(s.meeting_attendance_status || ""));
+      list = allStudentsList.filter(s => s.meeting_attendance_status !== "Hadir");
     }
   } else {
     if (tab6ActiveRiskFilter === "aman") {
@@ -4456,17 +4455,10 @@ function renderStudentsTable(students) {
     const rowBg = isEven ? "bg-white" : "bg-slate-50/60";
 
     if (currentStudentMeetingFilter) {
-      const mAtt = st.meeting_attendance_status || "Belum Hadir";
-      let attBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${mAtt}</span>`;
-      if (mAtt === "Hadir") {
-        attBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Hadir</span>`;
-      } else if (mAtt === "Sakit") {
-        attBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Sakit</span>`;
-      } else if (mAtt === "Izin") {
-        attBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Izin</span>`;
-      } else {
-        attBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Belum Hadir</span>`;
-      }
+      const isPresent = st.meeting_attendance_status === "Hadir";
+      const attBadge = isPresent
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E3F2FD] text-[#1565C0] border border-[#90CAF9]">Hadir</span>`
+        : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-red-600 border border-red-300">Tidak Hadir</span>`;
 
       const ts = st.meeting_attendance_timestamp || "-";
       const mtd = st.meeting_attendance_method || "Belum tercatat";
@@ -5677,46 +5669,33 @@ async function loadAttendanceTable() {
     const tbody = document.getElementById("attendanceTableBody");
     if (!tbody) return;
     tbody.innerHTML = records.map((r, idx) => {
-      let statusColor = "bg-slate-100 text-slate-700 font-semibold border border-slate-200 whitespace-nowrap";
-      if (r.status === "Hadir") statusColor = "bg-emerald-50 text-emerald-800 font-bold border border-emerald-300 whitespace-nowrap";
-      else if (r.status === "Izin") statusColor = "bg-blue-50 text-blue-800 font-bold border border-blue-300 whitespace-nowrap";
-      else if (r.status === "Sakit") statusColor = "bg-amber-50 text-amber-800 font-bold border border-amber-300 whitespace-nowrap";
-      else if (r.status === "Absen" || r.status === "Alpa") statusColor = "bg-rose-50 text-rose-800 font-bold border border-rose-300 whitespace-nowrap";
-      else if (r.status === "Belum Hadir") statusColor = "bg-slate-100 text-slate-600 font-medium border border-slate-200 whitespace-nowrap";
-      const isEven = idx % 2 === 0;
-      const rowBg = isEven ? "bg-white" : "bg-slate-50/50";
+      const isPresent = r.status === "Hadir";
+      const displayStatus = isPresent ? "Hadir" : "Tidak Hadir";
+      const statusColor = isPresent
+        ? "bg-[#E3F2FD] text-[#1565C0] font-bold border border-[#90CAF9] whitespace-nowrap"
+        : "bg-white text-red-600 font-bold border border-red-300 whitespace-nowrap";
       return `
-        <tr class="${rowBg} hover:bg-blue-50/40 transition border-b border-slate-100">
-          <td class="py-2.5 px-3.5 font-mono text-slate-600 font-medium text-xs whitespace-nowrap">${idx + 1}</td>
-          <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900 text-xs whitespace-nowrap">${r.nim}</td>
-          <td class="py-2.5 px-3.5 font-bold text-slate-900 text-xs whitespace-nowrap">${r.name}</td>
+        <tr class="bg-white hover:bg-[#F0F7FF] transition border-b border-blue-100">
+          <td class="py-2.5 px-3.5 font-mono text-black font-medium text-xs whitespace-nowrap">${idx + 1}</td>
+          <td class="py-2.5 px-3.5 font-mono font-bold text-black text-xs whitespace-nowrap">${r.nim}</td>
+          <td class="py-2.5 px-3.5 font-bold text-black text-xs whitespace-nowrap">${r.name}</td>
           <td class="py-2.5 px-3.5 whitespace-nowrap">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusColor}">
-              ${r.status === 'Hadir' ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>' : ''}
-              ${r.status}
+              ${displayStatus}
             </span>
           </td>
-          <td class="py-2.5 px-3.5 font-mono text-slate-600 text-xs whitespace-nowrap">${r.timestamp || "-"}</td>
-          <td class="py-2.5 px-3.5 text-slate-500 text-xs whitespace-nowrap">${r.method || "-"}</td>
+          <td class="py-2.5 px-3.5 font-mono text-black text-xs whitespace-nowrap">${r.timestamp || "-"}</td>
+          <td class="py-2.5 px-3.5 text-black text-xs whitespace-nowrap">${r.method || "-"}</td>
           <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
             <div class="inline-flex items-center justify-end whitespace-nowrap">
               <select onchange="updateStudentAttendanceManual('${r.nim}', this.value)"
-                class="text-xs font-semibold rounded-xl px-2.5 py-1 border transition shadow-2xs focus:outline-hidden cursor-pointer whitespace-nowrap ${
-                  r.status === 'Hadir'
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                    : r.status === 'Izin'
-                    ? 'bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100'
-                    : r.status === 'Sakit'
-                    ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                    : r.status === 'Absen' || r.status === 'Alpa'
-                    ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                class="text-xs font-semibold rounded-xl px-2.5 py-1 border transition focus:outline-hidden cursor-pointer whitespace-nowrap ${
+                  isPresent
+                    ? 'bg-[#E3F2FD] text-[#1565C0] border-[#90CAF9]'
+                    : 'bg-white text-black border-blue-200'
                 }">
-                <option value="Hadir" ${r.status === 'Hadir' ? 'selected' : ''}>Hadir</option>
-                <option value="Izin" ${r.status === 'Izin' ? 'selected' : ''}>Izin</option>
-                <option value="Sakit" ${r.status === 'Sakit' ? 'selected' : ''}>Sakit</option>
-                <option value="Absen" ${r.status === 'Absen' || r.status === 'Alpa' ? 'selected' : ''}>Absen</option>
-                <option value="Belum Hadir" ${r.status === 'Belum Hadir' ? 'selected' : ''}>Belum Hadir</option>
+                <option value="Hadir" ${isPresent ? 'selected' : ''}>Hadir</option>
+                <option value="Tidak Hadir" ${!isPresent ? 'selected' : ''}>Tidak Hadir</option>
               </select>
             </div>
           </td>
