@@ -382,7 +382,7 @@
 
       try {
         const formData = new FormData();
-        formData.append("token", "__TOKEN__");
+        formData.append("token", (PORTAL_CFG && PORTAL_CFG.token) ? String(PORTAL_CFG.token) : "");
         formData.append("student_nim", nim);
         formData.append("ktm_file", ktmFile);
         formData.append("capture_source", captureSource);
@@ -394,6 +394,7 @@
           }
         }
 
+        const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         const res = await fetch("/api/attendance/student-verify-upload", {
           method: "POST",
           body: formData
@@ -403,24 +404,24 @@
 
         if (res.ok && json.success) {
           const gpsLine = json.gps && json.gps.distance_m !== null && json.gps.distance_m !== undefined
-            ? `<div>Jarak GPS ke Kelas: <strong>${Math.round(json.gps.distance_m)} m</strong> (batas ${json.gps.radius_m} m)</div>`
+            ? `<div>Jarak GPS ke Kelas: <strong>${Math.round(json.gps.distance_m)} m</strong> (batas ${Math.round(Number(json.gps.radius_m || 150))} m)</div>`
             : (json.gps && json.gps.verified ? '<div>Status GPS: <strong>Aktif &amp; Terverifikasi</strong></div>' : '');
 
           resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-emerald-50 border-emerald-300 text-emerald-900";
           resBox.innerHTML =
             '<div class="font-bold text-sm text-emerald-800">PRESENSI BERHASIL DIVERIFIKASI</div>' +
             '<div class="pt-1 space-y-1">' +
-              '<div>Nama Mahasiswa: <strong>' + (json.student ? json.student.name : "-") + '</strong></div>' +
-              '<div>NIM: <strong class="font-mono text-[#1e40af]">' + nim + '</strong></div>' +
-              '<div>Metode: <strong>' + (json.student ? json.student.method : "Foto KTM + GPS") + '</strong></div>' +
+              '<div>Nama Mahasiswa: <strong>' + esc(json.student ? json.student.name : "-") + '</strong></div>' +
+              '<div>NIM: <strong class="font-mono text-[#1888E8]">' + esc(nim) + '</strong></div>' +
+              '<div>Metode: <strong>' + esc(json.student ? json.student.method : "Foto KTM + GPS") + '</strong></div>' +
               gpsLine +
-              '<div>Waktu Masuk: <strong>' + (json.student ? json.student.timestamp : "Tercatat") + ' WIB</strong></div>' +
+              '<div>Waktu Masuk: <strong>' + esc(json.student ? json.student.timestamp : "Tercatat") + ' WIB</strong></div>' +
             '</div>' +
             '<p class="text-[11px] text-emerald-700 mt-2 font-medium">Kehadiran Anda telah tersimpan secara sah di basis data perkuliahan.</p>';
           document.getElementById("formSection").classList.add("hidden");
         } else {
           resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-rose-50 border-rose-300 text-rose-900";
-          const errMsg = json.detail || json.message || "Gagal memverifikasi presensi.";
+          const errMsg = esc(json.detail || json.message || "Gagal memverifikasi presensi.");
           resBox.innerHTML =
             '<div class="font-bold text-sm text-rose-800">VALIDASI GAGAL</div>' +
             '<p class="text-xs leading-relaxed">' + errMsg + '</p>';
@@ -430,7 +431,8 @@
       } catch (err) {
         resBox.classList.remove("hidden");
         resBox.className = "rounded-xl p-4 text-left text-xs space-y-2 border bg-rose-50 border-rose-300 text-rose-900";
-        resBox.innerHTML = '<div class="font-bold text-rose-800">Terjadi Kesalahan: ' + err.message + "</div>";
+        const safeErr = String((err && err.message) || err || "Error").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        resBox.innerHTML = '<div class="font-bold text-rose-800">Terjadi Kesalahan: ' + safeErr + "</div>";
         btn.disabled = false;
         btn.textContent = "Coba Lagi";
       }

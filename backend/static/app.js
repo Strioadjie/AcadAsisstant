@@ -164,6 +164,35 @@ window.getPortalAuthHeaders = function(extra = {}) {
   return headers;
 };
 
+// Automatically attach portal auth headers to all same-origin /api/* requests and handle 401 expiry
+(function installGlobalApiAuthInterceptor() {
+  if (typeof window.fetch !== "function" || window.__acadFetchWrapped) return;
+  const nativeFetch = window.fetch.bind(window);
+  window.__acadFetchWrapped = true;
+  window.fetch = async function(input, init) {
+    const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    const isApiCall = urlStr.startsWith("/api/") || (urlStr.startsWith(window.location.origin + "/api/"));
+    if (isApiCall) {
+      const nextInit = { ...(init || {}) };
+      const hdrs = new Headers(nextInit.headers || (input && input.headers ? input.headers : undefined) || {});
+      const tok = window.getPortalAuthToken();
+      if (tok) {
+        if (!hdrs.has("Authorization")) hdrs.set("Authorization", `Bearer ${tok}`);
+        if (!hdrs.has("X-Portal-Token")) hdrs.set("X-Portal-Token", tok);
+      }
+      nextInit.headers = hdrs;
+      const resp = await nativeFetch(input, nextInit);
+      if (resp.status === 401 && !urlStr.includes("/api/auth/login") && !urlStr.includes("/api/auth/lecturer/login")) {
+        if (typeof handleExpiredPortalSession === "function" && window.getPortalAuthToken()) {
+          handleExpiredPortalSession();
+        }
+      }
+      return resp;
+    }
+    return nativeFetch(input, init);
+  };
+})();
+
 window.isPortalAdmin = function() {
   return Boolean(typeof activeLecturer === "object" && activeLecturer && String(activeLecturer.role || "").toLowerCase() === "admin");
 };
@@ -503,17 +532,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (e) {}
 
   if (validLecturer) {
-    if (String(validLecturer.role || "").toLowerCase() === "admin" || savedToken.startsWith("ADMIN-")) {
-      try {
-        const sRes = await fetch("/api/auth/session", {
-          headers: { Authorization: `Bearer ${savedToken}` }
-        });
-        if (sRes.status === 401) {
-          handleExpiredPortalSession();
-          return;
-        }
-      } catch (e) {}
-    }
+    try {
+      const sRes = await fetch("/api/auth/session", {
+        headers: { Authorization: `Bearer ${savedToken}` }
+      });
+      if (sRes.status === 401) {
+        handleExpiredPortalSession();
+        return;
+      }
+    } catch (e) {}
     enterAuthenticatedPortal(validLecturer, { promptClassSelection: false });
   } else {
     showLandingGateView();
@@ -2638,10 +2665,28 @@ function refreshAttendanceTable() {
   showAppToast("Daftar presensi diperbarui.");
 }
 
-function downloadExcelRekap() {
+async function downloadExcelRekap() {
   const cc = document.getElementById("classSelector")?.value || "07TPLP003";
   showAppToast(`Menyiapkan unduhan Rekap Excel Kelas ${cc}...`);
-  window.location.href = `/api/export/attendance-excel?class_code=${encodeURIComponent(cc)}`;
+  try {
+    const res = await fetch(`/api/export/attendance-excel?class_code=${encodeURIComponent(cc)}`, {
+      headers: window.getPortalAuthHeaders()
+    });
+    if (!res.ok) {
+      throw new Error("Gagal mengunduh file Excel (akses ditolak atau server bermasalah).");
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Rekap_Presensi_Nilai_UNPAM_${cc}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => window.URL.revokeObjectURL(url), 1500);
+  } catch (err) {
+    showAppToast(err.message || "Gagal mengunduh Rekap Excel.");
+  }
 }
 
 let attendanceRealtimeTimer = null;
@@ -4907,11 +4952,11 @@ async function performLecturerLoginRequest(nidnOrEmail, password) {
     body: JSON.stringify({ nidn_or_email: nidnOrEmail, password: password })
   });
   const json = await res.json();
-  if (!res.ok || !json.success || !json.lecturer) {
+  if (!res.ok || !json.success || !json.lecturer || !json.token) {
     throw new Error(json.detail || "NIDN/Email atau Kata sandi dosen salah. Silakan periksa kembali.");
   }
   try {
-    localStorage.setItem("acad_lecturer_token", json.token || `LECT-${Date.now()}`);
+    localStorage.setItem("acad_lecturer_token", json.token);
     localStorage.setItem("acad_active_lecturer", JSON.stringify(json.lecturer));
   } catch (e) {}
   return json.lecturer;
