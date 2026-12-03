@@ -517,6 +517,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (savedToken && savedLect) {
       const parsed = JSON.parse(savedLect);
       if (parsed && parsed.name) {
+        if (parsed.nidn === "2310" && /Satrio Adjie Wicaksono/i.test(parsed.name)) {
+          parsed.name = "Budi Apriyanto, S.Kom., M.Kom.";
+        }
         validLecturer = parsed;
       }
     }
@@ -551,7 +554,7 @@ function initDefaultLecturer() {
   applyLecturerProfile({
     nidn: "2310",
     username: "2310",
-    name: "Satrio Adjie Wicaksono, S.Kom., M.Kom.",
+    name: "Budi Apriyanto, S.Kom., M.Kom.",
     title: "Dosen Pengampu Manajemen Proyek Informatika",
     email: "dosen2310@unpam.ac.id",
     prodi: "Teknik Informatika S-1",
@@ -811,7 +814,7 @@ async function switchActiveClass(classCode) {
 }
 
 const LECTURER_UNPAM_MAP = {
-  "2310": { name: "Satrio Adjie Wicaksono, S.Kom., M.Kom.", username: "2310", course_name: "Manajemen Proyek Informatika", sks: 2, avatar_url: "" },
+  "2310": { name: "Budi Apriyanto, S.Kom., M.Kom.", username: "2310", course_name: "Manajemen Proyek Informatika", sks: 2, avatar_url: "" },
   "2311": { name: "Dr. Safarudin, S.Pd., M.Kom.", username: "2311", course_name: "Keamanan Komputer", sks: 3, avatar_url: "" },
   "2312": { name: "Lala Septi, S.Pd., M.Kom.", username: "2312", course_name: "Etika Profesi", sks: 3, avatar_url: "" },
   "2313": { name: "Ahmad Fauzi, S.Kom., M.Kom.", username: "2313", course_name: "Testing dan QA Software", sks: 2, avatar_url: "" },
@@ -1270,6 +1273,14 @@ document.addEventListener("click", (ev) => {
 // ==========================================
 // 1. TAB SWITCHING & ROUTING
 // ==========================================
+function syncNavbarMeetingVisibility(tabId = currentTab) {
+  const wrapper = document.getElementById("navbarMeetingWrapper");
+  if (!wrapper) return;
+  const hideOnStudents = tabId === "students";
+  wrapper.classList.toggle("hidden", hideOnStudents);
+  wrapper.classList.toggle("flex", !hideOnStudents);
+}
+
 function switchTab(tabId) {
   closeMobileSidebar();
   if (tabId === "admin" && !window.isPortalAdmin()) {
@@ -1285,6 +1296,7 @@ function switchTab(tabId) {
     return;
   }
   currentTab = tabId;
+  syncNavbarMeetingVisibility(tabId);
   if (tabId !== "attendance") {
     if (typeof webcamStream !== "undefined" && webcamStream) {
       shouldResumeWebcamOnAttendanceTab = true;
@@ -4696,7 +4708,7 @@ function onDosenSelectMeeting(meetingId) {
 
 let activeLecturer = {
   nidn: "2310",
-  name: "Satrio Adjie Wicaksono, S.Kom., M.Kom.",
+  name: "Budi Apriyanto, S.Kom., M.Kom.",
   course: "Manajemen Proyek TI",
   class_code: "07TPLP003",
   sks: 2,
@@ -5094,6 +5106,7 @@ async function logoutLecturer() {
     }
     syncAdminRoleVisibility();
     currentTab = "dashboard";
+    syncNavbarMeetingVisibility("dashboard");
   } catch (e) {}
 
   const classModal = document.getElementById("classSelectionModal");
@@ -6570,7 +6583,7 @@ function stopQuizRealtimeSync() {
 // ==========================================
 const LECTURER_AVATAR_CACHE_KEY = "acad_lecturer_avatars_v1";
 let currentDisplayedProfileNidn = "2310";
-let currentDisplayedProfileName = "Satrio Adjie Wicaksono, S.Kom., M.Kom.";
+let currentDisplayedProfileName = "Budi Apriyanto, S.Kom., M.Kom.";
 const avatarCropState = {
   img: null,
   zoom: 1,

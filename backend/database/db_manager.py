@@ -298,7 +298,7 @@ class DatabaseManager:
     def _canonical_lecturers_and_classes() -> Tuple[List[Tuple[str, ...]], List[Tuple[Any, ...]]]:
         """Single source of truth for 6 UNPAM lecturers (2310-2315) each teaching 07TPLP001-07TPLP005 of their own course."""
         lecturers = [
-            ('2310', 'Satrio Adjie Wicaksono, S.Kom., M.Kom.', 'Dosen Pengampu Manajemen Proyek Informatika', 'dosen2310@unpam.ac.id', 'dosen#2310', 'Teknik Informatika S-1'),
+            ('2310', 'Budi Apriyanto, S.Kom., M.Kom.', 'Dosen Pengampu Manajemen Proyek Informatika', 'dosen2310@unpam.ac.id', 'dosen#2310', 'Teknik Informatika S-1'),
             ('2311', 'Dr. Safarudin, S.Pd., M.Kom.', 'Dosen Pengampu Keamanan Komputer', 'dosen2311@unpam.ac.id', 'dosen#2311', 'Teknik Informatika S-1'),
             ('2312', 'Lala Septi, S.Pd., M.Kom.', 'Dosen Pengampu Etika Profesi', 'dosen2312@unpam.ac.id', 'dosen#2312', 'Teknik Informatika S-1'),
             ('2313', 'Ahmad Fauzi, S.Kom., M.Kom.', 'Dosen Pengampu Testing dan QA Software', 'dosen2313@unpam.ac.id', 'dosen#2313', 'Teknik Informatika S-1'),
@@ -452,6 +452,14 @@ class DatabaseManager:
         has_2315_mtgs = int(cur.fetchone()["cnt"] or 0) >= 14
         cur.execute("SELECT COUNT(*) AS cnt FROM meetings WHERE class_code = '2311-07TPLP003'")
         has_2311_mtgs = int(cur.fetchone()["cnt"] or 0) >= 21
+
+        cur.execute("SELECT name FROM lecturers WHERE nidn = '2310' LIMIT 1")
+        row_2310 = cur.fetchone()
+        if row_2310 and "Satrio Adjie Wicaksono" in str(row_2310["name"] or ""):
+            cur.execute(
+                "UPDATE lecturers SET name = 'Budi Apriyanto, S.Kom., M.Kom.' WHERE nidn = '2310'"
+            )
+            admin_synced = True
 
         if synced_cls_cnt >= len(classes) and not has_obsolete_006 and has_2315_mtgs and has_2311_mtgs:
             if admin_synced and not getattr(conn, "autocommit", False):
@@ -2652,7 +2660,7 @@ class DatabaseManager:
             lect_nidn = class_info.get("lecturer_nidn", "2310")
             cur.execute("SELECT name, title, nidn FROM lecturers WHERE nidn = ?", (lect_nidn,))
             lect_row = cur.fetchone()
-            lect_info = dict(lect_row) if lect_row else {"name": "Satrio Adjie Wicaksono, S.Kom., M.Kom.", "nidn": lect_nidn}
+            lect_info = dict(lect_row) if lect_row else {"name": "Budi Apriyanto, S.Kom., M.Kom.", "nidn": lect_nidn}
             
             # Fetch all meetings for class
             cur.execute("""

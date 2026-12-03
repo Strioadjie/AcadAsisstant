@@ -71,14 +71,14 @@ def generate_attendance_and_grades_excel(class_code: Optional[str] = None) -> io
     cur = conn.cursor()
 
     cur.execute("""
-        SELECT COALESCE(l.name, 'Satrio Adjie Wicaksono, S.Kom., M.Kom.') as lecturer_name,
+        SELECT COALESCE(l.name, 'Budi Apriyanto, S.Kom., M.Kom.') as lecturer_name,
                COALESCE(c.lecturer_nidn, '2310') as lecturer_nidn
         FROM classes c
         LEFT JOIN lecturers l ON c.lecturer_nidn = l.nidn
         WHERE c.class_code = ?
     """, (cc,))
     lect_row = cur.fetchone()
-    lect_name = lect_row["lecturer_name"] if lect_row else "Satrio Adjie Wicaksono, S.Kom., M.Kom."
+    lect_name = lect_row["lecturer_name"] if lect_row else "Budi Apriyanto, S.Kom., M.Kom."
     lect_nidn = lect_row["lecturer_nidn"] if lect_row else "2310"
 
     ws.merge_cells(f"A3:{last_col_letter}3")
