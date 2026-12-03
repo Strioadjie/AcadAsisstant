@@ -10,6 +10,7 @@ Implements:
 5. Scan KTM Attendance (EasyOCR + ZXing Barcode + RapidFuzz + Anti-glare + Audio Feedback)
 """
 
+import html as html_lib
 import io
 import json
 import os
@@ -33,6 +34,8 @@ from modules.admin import (
     get_portal_session,
     issue_portal_token,
     register_portal_session,
+    require_admin_session,
+    require_portal_session,
     revoke_portal_session,
 )
 from modules.attendance.scanner import ktm_scanner
@@ -40,6 +43,22 @@ from modules.chatbot.rag_engine import rag_engine
 from modules.data_mining.psychometrics import PsychometricsEngine
 from modules.tunnel.cloudflared_manager import tunnel_manager
 from utils.logger import info, warning, error, debug, generate_trace_id
+try:
+    from utils.security import (
+        MAX_UPLOAD_BYTES,
+        enforce_rate_limit,
+        get_client_ip,
+        read_limited_upload,
+        safe_error_detail,
+    )
+except ImportError:
+    from backend.utils.security import (
+        MAX_UPLOAD_BYTES,
+        enforce_rate_limit,
+        get_client_ip,
+        read_limited_upload,
+        safe_error_detail,
+    )
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -50,18 +69,20 @@ app = FastAPI(
 bind_admin_runtime(scanner=ktm_scanner, tunnel=tunnel_manager)
 app.include_router(admin_router)
 
-# Enable CORS for flexible local development & mobile devices on LAN
+# Restrict CORS to explicit allowlist / local dev / Vercel preview & production domains
+_env_origins = [o.strip() for o in os.environ.get("ACAD_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_env_origins,
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.vercel\.app$",
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Portal-Token"],
 )
 
 @app.middleware("http")
 async def audit_logging_middleware(request, call_next):
-    """Universal Logging Middleware (AGENTS.MD): Logs every API call and latency."""
+    """Universal Logging & Security Headers Middleware (AGENTS.MD)."""
     tid = generate_trace_id("req")
     start_time = time.time()
     path = request.url.path
@@ -78,6 +99,11 @@ async def audit_logging_middleware(request, call_next):
                 "status_code": response.status_code,
                 "latency_ms": elapsed_ms
             }, tid)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(self), geolocation=(self), microphone=()")
+        response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
         if is_asset or path == "/":
             response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
             response.headers["Pragma"] = "no-cache"
@@ -239,16 +265,13 @@ class ToggleAttendanceRequest(BaseModel):
 @app.get("/api/classes")
 def get_classes(
     lecturer_nidn: Optional[str] = Query(default=None),
-    authorization: Optional[str] = Header(default=None),
-    x_portal_token: Optional[str] = Header(default=None, alias="X-Portal-Token"),
+    session: Dict[str, Any] = Depends(require_portal_session),
 ):
     """Returns classes managed by the logged-in lecturer (or all classes for admin)."""
-    token = extract_portal_token(authorization=authorization, x_portal_token=x_portal_token)
-    session = get_portal_session(token) if token else None
     filter_nidn: Optional[str] = None
-    if session and str(session.get("role") or "lecturer").strip().lower() != "admin":
+    if str(session.get("role") or "lecturer").strip().lower() != "admin":
         filter_nidn = str(session.get("nidn") or "").strip() or None
-    elif lecturer_nidn and (not session or str(session.get("role") or "").strip().lower() != "admin"):
+    elif lecturer_nidn:
         filter_nidn = str(lecturer_nidn).strip() or None
 
     classes = db.get_all_classes(lecturer_nidn=filter_nidn)
@@ -258,13 +281,13 @@ def get_classes(
         active_code = preferred.get("class_code") or active_code
     return {"success": True, "classes": classes, "active_class_code": active_code}
 
-@app.get("/api/classes/active")
+@app.get("/api/classes/active", dependencies=[Depends(require_portal_session)])
 def get_active_class():
     """Returns currently active class details."""
     active_class = db.get_class_by_code()
     return {"success": True, "class": active_class}
 
-@app.post("/api/classes/select")
+@app.post("/api/classes/select", dependencies=[Depends(require_portal_session)])
 def select_active_class(req: SelectClassRequest):
     """Switches active class session, reloads student scanner cache and active meeting."""
     if db.is_postgres:
@@ -312,18 +335,18 @@ def select_active_class(req: SelectClassRequest):
 # CLOUDFLARE TUNNEL ENDPOINTS (FITUR OPSI 3)
 # ==========================================
 
-@app.get("/api/tunnel/status")
+@app.get("/api/tunnel/status", dependencies=[Depends(require_admin_session)])
 def get_tunnel_status_api():
     """Returns live Cloudflare Tunnel status, public HTTPS URL, and local LAN IP."""
     return {"success": True, "data": tunnel_manager.get_status()}
 
-@app.post("/api/tunnel/start")
+@app.post("/api/tunnel/start", dependencies=[Depends(require_admin_session)])
 def start_tunnel_api():
     """Starts Cloudflare quick tunnel to expose port 8000 over a public HTTPS URL."""
     status = tunnel_manager.start_tunnel(port=8000, timeout=25.0)
     return {"success": True, "message": "Cloudflare Tunnel berhasil diaktifkan", "data": status}
 
-@app.post("/api/tunnel/stop")
+@app.post("/api/tunnel/stop", dependencies=[Depends(require_admin_session)])
 def stop_tunnel_api():
     """Terminates active Cloudflare quick tunnel."""
     status = tunnel_manager.stop_tunnel()
@@ -334,9 +357,9 @@ def stop_tunnel_api():
 # SUPABASE DATABASE STATUS ENDPOINT
 # ==========================================
 
-@app.get("/api/supabase/status")
+@app.get("/api/supabase/status", dependencies=[Depends(require_admin_session)])
 def get_supabase_status_api():
-    """Verifies live Supabase PostgreSQL connectivity and returns table summary."""
+    """Verifies live Supabase PostgreSQL connectivity and returns table summary for Admin."""
     from database.db_compat import resolve_supabase_dsn
     tables_order = [
         "courses", "classes", "lecturers", "students", "meetings",
@@ -349,11 +372,10 @@ def get_supabase_status_api():
             "success": False,
             "connected": False,
             "active_runtime_backend": db.backend,
-            "message": "DATABASE_URL / SUPABASE_URL belum dikonfigurasi di lingkungan (.env)."
+            "message": "Basis data eksternal belum dikonfigurasi pada environment server."
         }
     try:
         import psycopg2
-        masked_host = url.split("@")[-1].split(":")[0] if "@" in url else "configured"
         conn = psycopg2.connect(url, connect_timeout=5)
         cur = conn.cursor()
         cur.execute("SELECT version();")
@@ -377,17 +399,16 @@ def get_supabase_status_api():
             "success": True,
             "connected": True,
             "active_runtime_backend": db.backend,
-            "host": f"...@{masked_host}",
             "server": version_str,
             "total_rows": total_rows,
             "tables": table_stats
         }
-    except Exception as err:
+    except Exception:
         return {
             "success": False,
             "connected": False,
             "active_runtime_backend": db.backend,
-            "error": str(err)
+            "error": "Koneksi ke basis data gagal diverifikasi."
         }
 
 
@@ -395,7 +416,7 @@ def get_supabase_status_api():
 # 1. DASHBOARD & MONITORING ENDPOINTS (Fitur 1)
 # ==========================================
 
-@app.get("/api/dashboard")
+@app.get("/api/dashboard", dependencies=[Depends(require_portal_session)])
 def get_dashboard(include_students: bool = False):
     """Returns complete KPI cards, attendance trends, quiz mastery, and early alert banners."""
     try:
@@ -409,9 +430,9 @@ def get_dashboard(include_students: bool = False):
         data["specific_meeting"] = db.get_meeting_detailed_stats(active_m_id)
         return {"success": True, "data": data}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
 
-@app.get("/api/course")
+@app.get("/api/course", dependencies=[Depends(require_portal_session)])
 def get_course():
     """Returns course metadata and meetings list."""
     course = db.get_course_info()
@@ -424,31 +445,31 @@ def get_course():
         "active_meeting": active_m
     }
 
-@app.post("/api/meetings/{meeting_id}/set-active")
+@app.post("/api/meetings/{meeting_id}/set-active", dependencies=[Depends(require_portal_session)])
 def set_active_meeting(meeting_id: int):
     """Sets a specific meeting session as currently active."""
     active = db.open_meeting_session(meeting_id)
     return {"success": active is not None, "active_meeting": active}
 
-@app.post("/api/meetings/{meeting_id}/open")
+@app.post("/api/meetings/{meeting_id}/open", dependencies=[Depends(require_portal_session)])
 def open_meeting(meeting_id: int):
     """Dosen membuka sesi presensi pertemuan tertentu."""
     active = db.open_meeting_session(meeting_id)
     return {"success": active is not None, "active_meeting": active, "message": f"Sesi Pertemuan {active.get('meeting_no', meeting_id)} berhasil dibuka."}
 
-@app.post("/api/meetings/close-session")
+@app.post("/api/meetings/close-session", dependencies=[Depends(require_portal_session)])
 def close_meeting():
     """Dosen menutup sesi presensi aktif."""
     success = db.close_meeting_session()
     return {"success": success, "active_meeting": None, "message": "Sesi presensi perkuliahan telah ditutup."}
 
-@app.get("/api/meetings/active")
+@app.get("/api/meetings/active", dependencies=[Depends(require_portal_session)])
 def get_current_active_meeting():
     """Mengambil status sesi perkuliahan aktif saat ini."""
     active = db.get_active_meeting()
     return {"success": True, "active_meeting": active, "is_open": active is not None}
 
-@app.post("/api/meetings/{meeting_id}/update")
+@app.post("/api/meetings/{meeting_id}/update", dependencies=[Depends(require_portal_session)])
 def update_meeting_api(meeting_id: int, req: UpdateMeetingRequest):
     """Lecturer inputs/updates topic, date, status, and summary for a meeting session."""
     updated = db.update_meeting(
@@ -464,7 +485,7 @@ def update_meeting_api(meeting_id: int, req: UpdateMeetingRequest):
         raise HTTPException(status_code=404, detail="Pertemuan tidak ditemukan")
     return {"success": True, "message": "Materi dan status pertemuan berhasil disimpan", "meeting": updated}
 
-@app.post("/api/quizzes/manual-grade")
+@app.post("/api/quizzes/manual-grade", dependencies=[Depends(require_portal_session)])
 def save_manual_quiz_grades(req: ManualQuizGradeRequest):
     """Saves grades for a manual paper or dictated quiz conducted by lecturer."""
     result = db.input_manual_quiz(
@@ -474,7 +495,7 @@ def save_manual_quiz_grades(req: ManualQuizGradeRequest):
     )
     return {"success": True, "message": f"Nilai kuis manual untuk {result['submitted_count']} mahasiswa berhasil disimpan", "result": result}
 
-@app.get("/api/export/attendance-excel")
+@app.get("/api/export/attendance-excel", dependencies=[Depends(require_portal_session)])
 def export_attendance_excel(class_code: Optional[str] = None):
     """Exports full semester attendance and quiz breakdown to official UNPAM Excel sheet."""
     try:
@@ -495,7 +516,7 @@ def export_attendance_excel(class_code: Optional[str] = None):
 # 2. STUDENTS & CLUSTERING ENDPOINTS
 # ==========================================
 
-@app.get("/api/students")
+@app.get("/api/students", dependencies=[Depends(require_portal_session)])
 def get_students(meeting_no: Optional[int] = None):
     """Returns students in active class with cumulative stats or filtered by meeting_no."""
     clusters_info = PsychometricsEngine.get_student_risk_clusters()
@@ -606,8 +627,8 @@ def get_students(meeting_no: Optional[int] = None):
 # 3. SCAN KTM & PRESENSI ENDPOINTS (Fitur 5)
 # ==========================================
 
-@app.get("/api/attendance")
-@app.get("/api/attendance/{meeting_id}")
+@app.get("/api/attendance", dependencies=[Depends(require_portal_session)])
+@app.get("/api/attendance/{meeting_id}", dependencies=[Depends(require_portal_session)])
 def get_attendance(meeting_id: Optional[int] = None):
     """Returns current attendance status for all students in a meeting."""
     target_id = meeting_id
@@ -625,7 +646,7 @@ def get_attendance(meeting_id: Optional[int] = None):
         "records": records
     }
 
-@app.post("/api/attendance/scan-frame")
+@app.post("/api/attendance/scan-frame", dependencies=[Depends(require_portal_session)])
 def scan_webcam_frame(req: ScanFrameRequest):
     """
     Receives base64 camera frame snapshot from browser.
@@ -655,7 +676,7 @@ def scan_webcam_frame(req: ScanFrameRequest):
     )
     return {"success": True, "result": result}
 
-@app.post("/api/attendance/mark-nim")
+@app.post("/api/attendance/mark-nim", dependencies=[Depends(require_portal_session)])
 def mark_attendance_by_nim(req: MarkNimRequest):
     """
     Direct ultra-fast attendance by NIM decoded directly by client-side BarcodeDetector or hardware scanner (<10ms).
@@ -744,21 +765,23 @@ def mark_attendance_by_nim(req: MarkNimRequest):
         "elapsed_ms": 2.5
     }
 
-@app.post("/api/attendance/upload-image")
+@app.post("/api/attendance/upload-image", dependencies=[Depends(require_portal_session)])
 async def scan_uploaded_image(file: UploadFile = File(...), meeting_id: Optional[int] = Form(None)):
     """Uploads a KTM photo or test sample image."""
     try:
-        contents = await file.read()
+        contents = await read_limited_upload(file, MAX_UPLOAD_BYTES)
         nparr = np.frombuffer(contents, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             raise HTTPException(status_code=400, detail="Citra tidak dapat dibaca")
         result = ktm_scanner.scan_image(img, meeting_id, allow_ocr=True)
         return {"success": True, "result": result}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
 
-@app.post("/api/attendance/toggle")
+@app.post("/api/attendance/toggle", dependencies=[Depends(require_portal_session)])
 def toggle_attendance(req: ToggleAttendanceRequest):
     """Manually toggles student attendance status."""
     success = db.toggle_manual_attendance(req.meeting_id, req.student_nim, req.status)
@@ -768,19 +791,19 @@ class ResetStudentRequest(BaseModel):
     meeting_id: int
     student_nim: str
 
-@app.post("/api/attendance/reset-student")
+@app.post("/api/attendance/reset-student", dependencies=[Depends(require_portal_session)])
 def reset_student_attendance(req: ResetStudentRequest):
-    """Resets attendance for a specific student (e.g. Aditya) back to Belum Hadir for re-testing."""
+    """Resets attendance for a specific student back to Tidak Hadir for re-testing."""
     success = db.reset_student_attendance(req.meeting_id, req.student_nim)
-    return {"success": success, "message": f"Status {req.student_nim} berhasil direset ke Belum Hadir"}
+    return {"success": success, "message": f"Status {req.student_nim} berhasil direset"}
 
-@app.post("/api/attendance/reset-meeting")
+@app.post("/api/attendance/reset-meeting", dependencies=[Depends(require_portal_session)])
 def reset_meeting_attendance(meeting_id: int = Query(...)):
-    """Resets all attendance records in a meeting back to Belum Hadir."""
+    """Resets all attendance records in a meeting back to Tidak Hadir."""
     success = db.reset_meeting_attendance(meeting_id)
-    return {"success": success, "message": f"Presensi pertemuan {meeting_id} berhasil direset ke Belum Hadir"}
+    return {"success": success, "message": f"Presensi pertemuan {meeting_id} berhasil direset"}
 
-@app.get("/api/attendance/sample-scan/{sample_name}")
+@app.get("/api/attendance/sample-scan/{sample_name}", dependencies=[Depends(require_portal_session)])
 def scan_sample(sample_name: str, meeting_id: Optional[int] = None):
     """Utility endpoint to test built-in sample cards (e.g. sample_unpam_aditya.jpg)."""
     samples_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "data", "samples"))
@@ -803,36 +826,43 @@ def scan_sample(sample_name: str, meeting_id: Optional[int] = None):
 # ==========================================
 
 @app.post("/api/accessibility/ocr")
-async def ocr_document(file: UploadFile = File(...)):
+async def ocr_document(
+    request: Request,
+    file: UploadFile = File(...),
+    session: Dict[str, Any] = Depends(require_portal_session),
+):
     """
     Extracts text from uploaded PDF document or photo for Text-to-Speech reading.
     Supports Bahasa Indonesia and English.
     """
+    enforce_rate_limit("ai_ocr", f"{session.get('nidn')}:{get_client_ip(request)}", limit=20, window_seconds=60)
     try:
-        contents = await file.read()
+        contents = await read_limited_upload(file, MAX_UPLOAD_BYTES)
         res = doc_ocr.extract_from_bytes(contents, file.filename or "file.pdf")
         return {"success": res.get("success", False), "data": res}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
 
 
 # ==========================================
 # 5. AUTOQUIZ & DATA MINING (Fitur 3)
 # ==========================================
 
-@app.get("/api/quizzes")
+@app.get("/api/quizzes", dependencies=[Depends(require_portal_session)])
 def get_all_quizzes():
     """Returns all created quizzes with submission statistics."""
     quizzes = db.get_all_quizzes()
     return {"success": True, "quizzes": quizzes}
 
-@app.get("/api/quizzes/history")
+@app.get("/api/quizzes/history", dependencies=[Depends(require_portal_session)])
 def get_quiz_history_api():
     """Returns history of all past and current quizzes with participant count and winners."""
     history = db.get_quiz_history()
     return {"success": True, "history": history, "count": len(history)}
 
-@app.get("/api/quizzes/{quiz_id}")
+@app.get("/api/quizzes/{quiz_id}", dependencies=[Depends(require_portal_session)])
 def get_quiz_details(quiz_id: int):
     """Returns quiz questions and student submissions."""
     quiz = db.get_quiz_by_id(quiz_id)
@@ -842,10 +872,15 @@ def get_quiz_details(quiz_id: int):
     return {"success": True, "quiz": quiz, "analytics": analysis}
 
 @app.post("/api/quizzes/generate")
-def generate_quiz(req: GenerateQuizRequest):
+def generate_quiz(
+    req: GenerateQuizRequest,
+    request: Request,
+    session: Dict[str, Any] = Depends(require_portal_session),
+):
     """
     Generates configurable quiz questions based on topic or material text with exact PG & Essay counts.
     """
+    enforce_rate_limit("ai_quiz", f"{session.get('nidn')}:{get_client_ip(request)}", limit=20, window_seconds=60)
     try:
         questions = rag_engine.generate_quiz(
             topic=req.topic,
@@ -856,17 +891,19 @@ def generate_quiz(req: GenerateQuizRequest):
             essay_count=req.essay_count
         )
         return {"success": True, "questions": questions}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
 
-@app.post("/api/quizzes/extract-document-material")
+@app.post("/api/quizzes/extract-document-material", dependencies=[Depends(require_portal_session)])
 async def extract_document_material(file: UploadFile = File(...)):
     """
     Extracts text and metadata from uploaded lecture document (PDF, PPTX, PPT, DOCX, DOC).
     Returns filename, topic guess, text snippet, word count, and slide/page count.
     """
     try:
-        contents = await file.read()
+        contents = await read_limited_upload(file, MAX_UPLOAD_BYTES)
         res = doc_ocr.extract_from_bytes(contents, file.filename or "materi.pdf")
         if not res.get("success", False) or not res.get("text", "").strip():
             raise HTTPException(status_code=400, detail=res.get("error") or "Tidak dapat mengekstrak teks materi dari berkas.")
@@ -881,11 +918,15 @@ async def extract_document_material(file: UploadFile = File(...)):
             "page_count": res.get("page_count", 1),
             "source_type": res.get("source_type", "Dokumen")
         }
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
+
 @app.post("/api/quizzes/generate-from-document")
 @app.post("/api/quizzes/generate-from-pdf")
 async def generate_quiz_from_document(
+    request: Request,
     file: Optional[UploadFile] = File(None),
     files: List[UploadFile] = File(default=[]),
     meeting_id: int = Form(1),
@@ -894,11 +935,13 @@ async def generate_quiz_from_document(
     pg_count: Optional[int] = Form(None),
     essay_count: Optional[int] = Form(None),
     topic: Optional[str] = Form(None),
+    session: Dict[str, Any] = Depends(require_portal_session),
 ):
     """
     Generates configurable quiz questions (1-50 items: PG, Essay, or Mixed) from up to 7 uploaded
     lecture documents (PDF, PPTX, PPT, DOCX, DOC, TXT, MD, or images) for regular quizzes or UTS/UAS.
     """
+    enforce_rate_limit("ai_quiz_doc", f"{session.get('nidn')}:{get_client_ip(request)}", limit=15, window_seconds=60)
     uploaded_files = [
         uf for uf in (([file] if file else []) + list(files or []))
         if uf is not None and getattr(uf, "filename", None)
@@ -918,7 +961,7 @@ async def generate_quiz_from_document(
         per_file_cap = max(1200, 9600 // len(uploaded_files))
         for idx, uf in enumerate(uploaded_files, start=1):
             fname = uf.filename or f"modul_{idx}.pdf"
-            contents = await uf.read()
+            contents = await read_limited_upload(uf, MAX_UPLOAD_BYTES)
             ocr_res = doc_ocr.extract_from_bytes(contents, fname)
             txt = str(ocr_res.get("text", "")).strip()
             if txt:
@@ -967,9 +1010,9 @@ async def generate_quiz_from_document(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e))
 
-@app.post("/api/quizzes/{quiz_id}/toggle-status")
+@app.post("/api/quizzes/{quiz_id}/toggle-status", dependencies=[Depends(require_portal_session)])
 def toggle_quiz_status_endpoint(quiz_id: int):
     """Toggles quiz active status (Master Kill-Switch Open / Close)."""
     quiz = db.toggle_quiz_status(quiz_id)
@@ -991,7 +1034,7 @@ class UpdateQuizRequest(BaseModel):
     questions: Optional[List[Dict[str, Any]]] = None
 
 
-@app.post("/api/quizzes/close-all")
+@app.post("/api/quizzes/close-all", dependencies=[Depends(require_admin_session)])
 def close_all_quizzes_endpoint():
     """Closes all currently active quizzes in the system."""
     closed_count = db.close_all_active_quizzes()
@@ -1002,8 +1045,8 @@ def close_all_quizzes_endpoint():
     }
 
 
-@app.put("/api/quizzes/{quiz_id}")
-@app.post("/api/quizzes/{quiz_id}/update")
+@app.put("/api/quizzes/{quiz_id}", dependencies=[Depends(require_portal_session)])
+@app.post("/api/quizzes/{quiz_id}/update", dependencies=[Depends(require_portal_session)])
 def update_quiz_endpoint(quiz_id: int, req: UpdateQuizRequest):
     """Updates quiz details/questions only when the quiz is closed (is_active == 0)."""
     ok, msg, updated = db.update_quiz(
@@ -1019,7 +1062,7 @@ def update_quiz_endpoint(quiz_id: int, req: UpdateQuizRequest):
     return {"success": True, "message": msg, "quiz": updated}
 
 
-@app.delete("/api/quizzes/{quiz_id}")
+@app.delete("/api/quizzes/{quiz_id}", dependencies=[Depends(require_portal_session)])
 def delete_quiz_endpoint(quiz_id: int):
     """Deletes a closed quiz along with its submissions and sessions."""
     ok, msg = db.delete_quiz(quiz_id)
@@ -1028,7 +1071,7 @@ def delete_quiz_endpoint(quiz_id: int):
         raise HTTPException(status_code=status, detail=msg)
     return {"success": True, "message": msg}
 
-@app.post("/api/quizzes/create")
+@app.post("/api/quizzes/create", dependencies=[Depends(require_portal_session)])
 def create_quiz(req: CreateQuizRequest):
     """Saves approved quiz into database and generates unique shareable code."""
     result = db.create_quiz_advanced(
@@ -1060,17 +1103,28 @@ def serve_student_quiz_portal(quiz_code: str):
 
 @app.get("/api/quizzes/code/{quiz_code}")
 def get_quiz_by_code(quiz_code: str):
-    """Returns public quiz info and questions (without answers for security)."""
+    """Returns public quiz metadata (never exposes PIN, submissions, or answer keys prior to login)."""
     quiz = db.get_quiz_by_code(quiz_code)
     if not quiz:
         raise HTTPException(status_code=404, detail="Kuis tidak ditemukan")
-    safe_quiz = dict(quiz)
+    safe_quiz = {
+        "id": quiz.get("id"),
+        "quiz_code": quiz.get("quiz_code"),
+        "title": quiz.get("title"),
+        "topic": quiz.get("topic"),
+        "quiz_type": quiz.get("quiz_type"),
+        "question_count": quiz.get("question_count") or len(quiz.get("questions") or []),
+        "duration_minutes": quiz.get("duration_minutes"),
+        "is_active": quiz.get("is_active"),
+        "meeting_id": quiz.get("meeting_id"),
+    }
     return {"success": True, "quiz": safe_quiz}
 
 
 @app.get("/api/quizzes/{quiz_code}/verify-nim/{nim}")
-def verify_student_nim_api(quiz_code: str, nim: str):
+def verify_student_nim_api(quiz_code: str, nim: str, request: Request):
     """Instantly resolves student name and class for Kahoot-style identity confirmation."""
+    enforce_rate_limit("quiz_verify", get_client_ip(request), limit=30, window_seconds=60)
     clean_nim = str(nim).strip()
     student = db.get_student_by_nim(clean_nim)
     if not student:
@@ -1086,8 +1140,9 @@ def verify_student_nim_api(quiz_code: str, nim: str):
     }
 
 @app.post("/api/quizzes/portal/login")
-def student_quiz_login(req: QuizLoginRequest):
+def student_quiz_login(req: QuizLoginRequest, request: Request):
     """Student login by NIM with Anti-Joki Concurrency Session Lock."""
+    enforce_rate_limit("quiz_login", get_client_ip(request), limit=15, window_seconds=60)
     success, message, session_data = db.start_quiz_session(
         quiz_code=req.quiz_code,
         student_nim=req.student_nim,
@@ -1113,8 +1168,9 @@ def student_quiz_login(req: QuizLoginRequest):
     return {"success": True, "message": message, "session": session_data}
 
 @app.post("/api/quizzes/portal/submit")
-def student_quiz_submit(req: QuizPortalSubmitRequest):
+def student_quiz_submit(req: QuizPortalSubmitRequest, request: Request):
     """Submits answers, grades PG instantly + optional text Essay or stores compressed paper-essay photo."""
+    enforce_rate_limit("quiz_submit", get_client_ip(request), limit=20, window_seconds=60)
     quiz = db.get_quiz_by_code(req.quiz_code)
     if not quiz:
         raise HTTPException(status_code=404, detail="Kuis tidak ditemukan")
@@ -1153,7 +1209,7 @@ def student_quiz_submit(req: QuizPortalSubmitRequest):
     return {"success": True, "message": message, "result": result}
 
 
-@app.get("/api/quizzes/{quiz_id_or_code}/submission-photo/{student_nim}")
+@app.get("/api/quizzes/{quiz_id_or_code}/submission-photo/{student_nim}", dependencies=[Depends(require_portal_session)])
 def get_quiz_submission_photo(quiz_id_or_code: str, student_nim: str):
     """Returns stored compressed paper-essay photo and current grade for a student submission."""
     data = db.get_quiz_submission_photo(quiz_id_or_code, student_nim)
@@ -1162,7 +1218,7 @@ def get_quiz_submission_photo(quiz_id_or_code: str, student_nim: str):
     return {"success": True, "submission": data}
 
 
-@app.post("/api/quizzes/{quiz_id_or_code}/grade-essay")
+@app.post("/api/quizzes/{quiz_id_or_code}/grade-essay", dependencies=[Depends(require_portal_session)])
 def grade_student_essay_endpoint(quiz_id_or_code: str, req: GradeEssayRequest):
     """Saves manual lecturer essay score (0-100) and recalculates final submission score."""
     ok, msg, res = db.grade_student_essay(
@@ -1175,7 +1231,7 @@ def grade_student_essay_endpoint(quiz_id_or_code: str, req: GradeEssayRequest):
         raise HTTPException(status_code=404, detail=msg)
     return {"success": True, "message": msg, "result": res}
 
-@app.get("/api/quizzes/code/{quiz_code}/submissions")
+@app.get("/api/quizzes/code/{quiz_code}/submissions", dependencies=[Depends(require_portal_session)])
 def get_quiz_submissions_leaderboard(quiz_code: str):
     """Returns live student submissions for lecturer monitoring."""
     quiz = db.get_quiz_by_code(quiz_code)
@@ -1209,7 +1265,7 @@ def serve_quiz_leaderboard_page(quiz_code: str):
         return FileResponse(lb_page)
     raise HTTPException(status_code=404, detail="Halaman leaderboard kuis tidak ditemukan")
 
-@app.post("/api/quizzes/{quiz_id}/submit")
+@app.post("/api/quizzes/{quiz_id}/submit", dependencies=[Depends(require_portal_session)])
 def submit_quiz_answer(quiz_id: int, req: SubmitQuizRequest):
     """Records an individual student submission."""
     try:
@@ -1226,9 +1282,9 @@ def submit_quiz_answer(quiz_id: int, req: SubmitQuizRequest):
             "total_questions": total
         }
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=safe_error_detail(e, "Gagal menyimpan jawaban kuis."))
 
-@app.post("/api/quizzes/{quiz_id}/simulate-class")
+@app.post("/api/quizzes/{quiz_id}/simulate-class", dependencies=[Depends(require_portal_session)])
 def simulate_class_quiz_responses(quiz_id: int, pass_rate: float = Query(0.75, ge=0.2, le=0.98)):
     """
     Simulates responses from students in the quiz's class with realistic durations and PG/Essay scores.
@@ -1278,12 +1334,23 @@ def simulate_class_quiz_responses(quiz_id: int, pass_rate: float = Query(0.75, g
 # ==========================================
 
 @app.post("/api/chat")
-def chat_ai(req: ChatRequest):
+def chat_ai(
+    req: ChatRequest,
+    request: Request,
+    session: Dict[str, Any] = Depends(require_portal_session),
+):
     """
     Conversational AI grounded in read-only class tools via Gemini.
     """
+    enforce_rate_limit("ai_chat", f"{session.get('nidn')}:{get_client_ip(request)}", limit=20, window_seconds=60)
+    clean_msg = str(req.message or "").strip()
+    if not clean_msg:
+        raise HTTPException(status_code=400, detail="Pertanyaan tidak boleh kosong.")
+    if len(clean_msg) > 4000:
+        raise HTTPException(status_code=400, detail="Panjang pesan maksimal 4000 karakter.")
+    bounded_history = (req.history or [])[-20:]
     try:
-        reply = rag_engine.chat(req.message, req.history)
+        reply = rag_engine.chat(clean_msg, bounded_history)
         meta = getattr(rag_engine, "last_chat_meta", {}) or {}
         return {
             "success": True,
@@ -1294,8 +1361,10 @@ def chat_ai(req: ChatRequest):
             # Audio cue text stripped of markdown for smooth browser TTS speech
             "speech_text": reply.replace("*", "").replace("#", "").replace("`", "")
         }
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=safe_error_detail(e, "Layanan Asisten AI sedang sibuk. Silakan coba lagi."))
 
 
 # ==========================================
@@ -1342,13 +1411,13 @@ if __name__ == "__main__":
 # SILABUS & RPS PERKULIAHAN (FITUR 4)
 # ==========================================
 
-@app.get("/api/syllabus")
+@app.get("/api/syllabus", dependencies=[Depends(require_portal_session)])
 def get_syllabus_api(class_code: str = Query("07TPLP003")):
     """Returns complete RPS matrix, learning outcomes (CPL), and curriculum progress."""
     data = db.get_syllabus_rps(class_code)
     return {"success": True, "data": data}
 
-@app.post("/api/syllabus/{meeting_id}/update")
+@app.post("/api/syllabus/{meeting_id}/update", dependencies=[Depends(require_portal_session)])
 def update_syllabus_meeting_api(meeting_id: int, req: UpdateSyllabusMeetingRequest):
     """Updates RPS data or session status for a specific meeting."""
     updated = db.update_syllabus_meeting(
@@ -1363,15 +1432,15 @@ def update_syllabus_meeting_api(meeting_id: int, req: UpdateSyllabusMeetingReque
         return {"success": False, "message": "Tidak ada data yang diperbarui"}
     return {"success": True, "message": f"Silabus Pertemuan ID {meeting_id} berhasil diperbarui"}
 
-@app.get("/api/auth/lecturers")
+@app.get("/api/auth/lecturers", dependencies=[Depends(require_portal_session)])
 def get_lecturers_list():
     """Returns registered UNPAM lecturers."""
     lecturers = db.get_all_lecturers()
     return {"success": True, "lecturers": lecturers}
 
-@app.post("/api/auth/lecturer/register")
+@app.post("/api/auth/lecturer/register", dependencies=[Depends(require_admin_session)])
 def register_lecturer_api(req: LecturerRegisterRequest):
-    """Registers a new lecturer and creates their custom course workspace."""
+    """Registers a new lecturer and creates their custom course workspace (Admin only)."""
     res = db.register_lecturer(
         nidn=req.nidn,
         name=req.name,
@@ -1393,22 +1462,29 @@ def register_lecturer_api(req: LecturerRegisterRequest):
     else:
         token = f"{prefix}-{secrets.token_hex(16)}"
     return {"success": True, "message": res.get("message"), "lecturer": lect, "token": token}
+
 @app.post("/api/auth/lecturer/change-password")
-def change_password_api(req: LecturerChangePasswordRequest):
-    """Changes password for an authenticated lecturer or portal account."""
+def change_password_api(
+    req: LecturerChangePasswordRequest,
+    session: Dict[str, Any] = Depends(require_portal_session),
+):
+    """Changes password for an authenticated lecturer or portal account (anti-IDOR enforced)."""
+    if session.get("role") != "admin" and str(session.get("nidn") or "").strip().lower() != str(req.nidn or "").strip().lower():
+        raise HTTPException(status_code=403, detail="Akses ditolak: Anda hanya dapat mengubah kata sandi akun sendiri.")
     res = db.change_lecturer_password(req.nidn, req.old_password, req.new_password)
     if not res.get("success"):
         raise HTTPException(status_code=400, detail=res.get("message"))
     return {"success": True, "message": res.get("message")}
+
 @app.post("/api/auth/lecturer/login")
 @app.post("/api/auth/login")
-def lecturer_login(req: LecturerLoginRequest):
+def lecturer_login(req: LecturerLoginRequest, request: Request):
     """Authenticates lecturer or admin account and returns assigned classes, role, and session token."""
+    enforce_rate_limit("portal_login", get_client_ip(request), limit=12, window_seconds=60)
     lect = db.authenticate_lecturer(req.nidn_or_email, req.password)
     if not lect:
         raise HTTPException(status_code=401, detail="NIDN/Username/Email atau Kata sandi salah.")
     role = str(lect.get("role") or "lecturer").strip().lower()
-    prefix = "ADMIN" if role == "admin" else "LECT"
     lect["role"] = role
     token = issue_portal_token(lect)
     lect["token"] = token
@@ -1436,26 +1512,33 @@ def get_portal_session_status(
         raise HTTPException(status_code=401, detail="Sesi portal tidak ditemukan atau telah berakhir.")
     return {"success": True, "session": session}
 @app.get("/api/auth/lecturer/classes/{nidn}")
-def get_lecturer_classes_api(nidn: str):
-    """Returns classes taught by the specific lecturer."""
+def get_lecturer_classes_api(nidn: str, session: Dict[str, Any] = Depends(require_portal_session)):
+    """Returns classes taught by the specific lecturer (anti-IDOR enforced)."""
+    if session.get("role") != "admin" and str(session.get("nidn") or "").strip().lower() != str(nidn or "").strip().lower():
+        raise HTTPException(status_code=403, detail="Akses ditolak: Tidak dapat mengakses jadwal kelas akun lain.")
     classes = db.get_classes_by_lecturer(nidn)
     return {"success": True, "classes": classes}
 
-@app.get("/api/lecturers")
+@app.get("/api/lecturers", dependencies=[Depends(require_portal_session)])
 def list_lecturers_api():
     """Returns public profile metadata for registered UNPAM lecturers (excluding passwords)."""
     return {"success": True, "lecturers": db.get_all_lecturers()}
 
 @app.post("/api/lecturers/avatar")
-def update_lecturer_avatar_api(req: LecturerAvatarUpdateRequest):
-    """Updates or resets a lecturer's circular/square profile photo."""
+def update_lecturer_avatar_api(
+    req: LecturerAvatarUpdateRequest,
+    session: Dict[str, Any] = Depends(require_portal_session),
+):
+    """Updates or resets a lecturer's circular/square profile photo (anti-IDOR enforced)."""
+    if session.get("role") != "admin" and str(session.get("nidn") or "").strip().lower() != str(req.nidn or "").strip().lower():
+        raise HTTPException(status_code=403, detail="Akses ditolak: Tidak dapat mengubah foto profil akun lain.")
     res = db.update_lecturer_avatar(req.nidn, req.avatar_url or "")
     if not res.get("success"):
         status_code = 404 if "tidak ditemukan" in res.get("message", "").lower() else 400
         raise HTTPException(status_code=status_code, detail=res.get("message"))
     return res
 
-@app.get("/api/meetings/{meeting_id}/detailed-stats")
+@app.get("/api/meetings/{meeting_id}/detailed-stats", dependencies=[Depends(require_portal_session)])
 def get_meeting_detailed_stats_api(meeting_id: int):
     """Returns detailed statistics for a specific meeting session."""
     stats = db.get_meeting_detailed_stats(meeting_id)
@@ -1467,7 +1550,7 @@ def get_meeting_detailed_stats_api(meeting_id: int):
 # QUIZ LEADERBOARD & GAME HISTORY
 # ==========================================
 
-@app.get("/api/quizzes/{quiz_id}/leaderboard")
+@app.get("/api/quizzes/{quiz_id}/leaderboard", dependencies=[Depends(require_portal_session)])
 def get_quiz_leaderboard_api(quiz_id: int):
     """Returns ranked student leaderboard sorted by highest score and fastest duration."""
     leaderboard = db.get_quiz_leaderboard(quiz_id)
@@ -1479,7 +1562,7 @@ def get_quiz_leaderboard_api(quiz_id: int):
 # BARCODE PERTEMUAN & PRESENSI MANDIRI / MANUAL
 # ==========================================
 
-@app.get("/api/attendance/meeting-qr/{meeting_id}")
+@app.get("/api/attendance/meeting-qr/{meeting_id}", dependencies=[Depends(require_portal_session)])
 def get_meeting_qr_api(meeting_id: int, request: Request):
     """Generates unique Barcode / QR token for students to scan during lecture."""
     m = db.get_meeting(meeting_id) if hasattr(db, "get_meeting") else None
@@ -1523,7 +1606,7 @@ def get_meeting_qr_api(meeting_id: int, request: Request):
     }
 
 
-@app.post("/api/attendance/meeting-qr/{meeting_id}/toggle")
+@app.post("/api/attendance/meeting-qr/{meeting_id}/toggle", dependencies=[Depends(require_portal_session)])
 def toggle_meeting_qr_open(meeting_id: int, req: Optional[ToggleMeetingQrRequest] = None):
     """Opens or closes QR barcode self-attendance for a specific meeting session."""
     m = db.get_meeting(meeting_id)
@@ -1550,7 +1633,7 @@ def toggle_meeting_qr_open(meeting_id: int, req: Optional[ToggleMeetingQrRequest
     }
 
 
-@app.post("/api/attendance/meeting-gps/{meeting_id}")
+@app.post("/api/attendance/meeting-gps/{meeting_id}", dependencies=[Depends(require_portal_session)])
 def update_meeting_gps_geofence(meeting_id: int, req: MeetingGpsConfigRequest):
     """Sets or clears mandatory GPS geofence coordinates & radius for a meeting session."""
     m = db.get_meeting(meeting_id)
@@ -1580,6 +1663,7 @@ def update_meeting_gps_geofence(meeting_id: int, req: MeetingGpsConfigRequest):
 
 @app.post("/api/attendance/student-verify-upload")
 async def student_verify_upload(
+    request: Request,
     token: str = Form(...),
     student_nim: str = Form(...),
     ktm_file: UploadFile = File(...),
@@ -1596,6 +1680,7 @@ async def student_verify_upload(
     4. Analyzes uploaded/captured physical KTM image (QR / Barcode / Natural RGB Gemini OCR).
     5. Cross-verifies input NIM matches the physical KTM photo & validates card authenticity.
     """
+    enforce_rate_limit("student_att", get_client_ip(request), limit=25, window_seconds=60)
     clean_nim = str(student_nim).strip()
     clean_token = str(token).strip()
 
@@ -1699,7 +1784,7 @@ async def student_verify_upload(
 
     # 5. Decode uploaded image & normalize oversized phone photos cleanly
     try:
-        contents = await ktm_file.read()
+        contents = await read_limited_upload(ktm_file, MAX_UPLOAD_BYTES)
         nparr = np.frombuffer(contents, np.uint8)
         img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img_bgr is None or img_bgr.size == 0:
@@ -1823,9 +1908,9 @@ async def student_verify_upload(
         }
     }
 
-@app.post("/api/attendance/student-scan")
+@app.post("/api/attendance/student-scan", dependencies=[Depends(require_portal_session)])
 def student_qr_attendance(req: StudentQrAttendanceRequest):
-    """Records attendance when student scans the meeting QR code (JSON Fallback)."""
+    """Records attendance when authenticated lecturer scans meeting fallback (protected against unauth bypass)."""
     m_id = req.meeting_id
     if not m_id:
         active_m = db.get_active_meeting()
@@ -1835,7 +1920,7 @@ def student_qr_attendance(req: StudentQrAttendanceRequest):
         raise HTTPException(status_code=400, detail=msg)
     return {"success": True, "message": msg, "student": st_data}
 
-@app.post("/api/attendance/manual-update")
+@app.post("/api/attendance/manual-update", dependencies=[Depends(require_portal_session)])
 def manual_attendance_update(req: ManualAttendanceUpdateRequest):
     """Lecturer directly marks student status (Hadir or Tidak Hadir)."""
     normalized = "Hadir" if str(req.status).strip() == "Hadir" else "Tidak Hadir"
@@ -1880,18 +1965,18 @@ def student_scan_page(token: str):
         "gps_radius_m": int(gps_src.get("gps_radius_m") or 150) if gps_src else 150,
         "gps_label": (gps_src.get("gps_label") or "") if gps_src else "",
     }
-    cfg_json = json.dumps(portal_cfg).replace("<", "\\u003c")
+    cfg_json = json.dumps(portal_cfg).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
     template_path = os.path.join(os.path.dirname(__file__), "static", "student_scan.html")
     if os.path.exists(template_path):
         with open(template_path, "r", encoding="utf-8") as f:
             html = f.read()
-        html = html.replace("__TOKEN__", token)
-        html = html.replace("__MEETING_NO__", str(m_no))
-        html = html.replace("__TOPIC__", m_topic)
-        html = html.replace("__DATE__", m_date)
-        html = html.replace("__CLASS_CODE__", m_display)
-        html = html.replace("__COURSE_NAME__", course_name)
+        html = html.replace("__TOKEN__", html_lib.escape(token, quote=True))
+        html = html.replace("__MEETING_NO__", html_lib.escape(str(m_no), quote=True))
+        html = html.replace("__TOPIC__", html_lib.escape(m_topic, quote=True))
+        html = html.replace("__DATE__", html_lib.escape(str(m_date), quote=True))
+        html = html.replace("__CLASS_CODE__", html_lib.escape(str(m_display), quote=True))
+        html = html.replace("__COURSE_NAME__", html_lib.escape(str(course_name), quote=True))
         html = html.replace("__PORTAL_CONFIG_JSON__", cfg_json)
         return html
     return "<h3>Portal Presensi Mahasiswa Tidak Ditemukan</h3>"

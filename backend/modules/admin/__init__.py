@@ -7,6 +7,7 @@ from modules.admin.session_store import (
     get_portal_session,
     revoke_portal_session,
     extract_portal_token,
+    require_portal_session,
     require_admin_session,
 )
 
@@ -18,5 +19,6 @@ __all__ = [
     "get_portal_session",
     "revoke_portal_session",
     "extract_portal_token",
+    "require_portal_session",
     "require_admin_session",
 ]

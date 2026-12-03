@@ -18,6 +18,7 @@ _SESSION_LOCK = threading.Lock()
 _PORTAL_SESSIONS: Dict[str, Dict[str, Any]] = {}
 _REVOKED_TOKENS: set = set()
 _SESSION_TTL_SECONDS = 7 * 24 * 3600
+_EPHEMERAL_FALLBACK_SECRET = secrets.token_hex(32)
 
 
 def _get_signing_secret() -> bytes:
@@ -25,9 +26,9 @@ def _get_signing_secret() -> bytes:
         os.environ.get("PORTAL_SESSION_SECRET")
         or os.environ.get("DATABASE_URL")
         or os.environ.get("GEMINI_API_KEY")
-        or "acad_assistant_unpam_portal_secret_v1"
+        or _EPHEMERAL_FALLBACK_SECRET
     )
-    return hashlib.sha256(raw.encode("utf-8")).digest()
+    return hashlib.sha256(b"ACAD_SESSION_HMAC_V2|" + raw.encode("utf-8")).digest()
 
 
 def _b64u_encode(data: bytes) -> str:
@@ -157,6 +158,29 @@ def extract_portal_token(
     if x_portal_token:
         return x_portal_token.strip()
     return ""
+
+
+def require_portal_session(
+    authorization: Optional[str] = Header(default=None),
+    x_portal_token: Optional[str] = Header(default=None, alias="X-Portal-Token"),
+) -> Dict[str, Any]:
+    """FastAPI dependency enforcing an active authenticated lecturer or admin session (401)."""
+    token = extract_portal_token(authorization=authorization, x_portal_token=x_portal_token)
+    if not token:
+        warning("rbac", "PORTAL_UNAUTHORIZED", "Permintaan endpoint portal tanpa token sesi.")
+        raise HTTPException(
+            status_code=401,
+            detail="Autentikasi diperlukan. Silakan masuk terlebih dahulu.",
+        )
+
+    session = get_portal_session(token)
+    if not session:
+        warning("rbac", "PORTAL_INVALID_SESSION", "Token sesi portal tidak valid atau telah berakhir.")
+        raise HTTPException(
+            status_code=401,
+            detail="Sesi portal tidak valid atau telah berakhir. Silakan masuk kembali.",
+        )
+    return session
 
 
 def require_admin_session(

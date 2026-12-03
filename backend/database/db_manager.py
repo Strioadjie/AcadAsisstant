@@ -19,6 +19,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from database.db_compat import PGPoolManager, resolve_supabase_dsn
+try:
+    from utils.security import hash_password, needs_password_rehash, verify_password
+except ImportError:
+    from backend.utils.security import hash_password, needs_password_rehash, verify_password
 
 WIB_TZ = timezone(timedelta(hours=7))
 
@@ -2775,24 +2779,43 @@ class DatabaseManager:
             return dict(row) if row else None
 
     def authenticate_lecturer(self, nidn_or_email: str, password: str) -> dict:
-        """Authenticates lecturer or admin account with NIDN/username/Email and password."""
+        """Authenticates lecturer or admin account using PBKDF2 or legacy plaintext (auto-upgraded)."""
         val = str(nidn_or_email).strip()
+        plain_pw = str(password or "").strip()
+        if not val or not plain_pw:
+            return None
         lect = None
         with self._db_lock():
             conn = self.get_connection()
             cur = conn.cursor()
             cur.execute("""
-            SELECT nidn, name, title, email, prodi,
+            SELECT nidn, name, title, email, prodi, password,
                    COALESCE(avatar_url, '') as avatar_url,
                    COALESCE(NULLIF(role, ''), 'lecturer') as role
             FROM lecturers
-            WHERE (LOWER(nidn) = LOWER(?) OR LOWER(email) = LOWER(?)) AND password = ?
-            """, (val, val, str(password).strip()))
+            WHERE LOWER(nidn) = LOWER(?) OR LOWER(email) = LOWER(?)
+            LIMIT 1
+            """, (val, val))
             row = cur.fetchone()
-            conn.close()
             if not row:
+                conn.close()
                 return None
-            lect = dict(row)
+            rec = dict(row)
+            stored_pw = rec.pop("password", "")
+            if not verify_password(plain_pw, stored_pw):
+                conn.close()
+                return None
+            if needs_password_rehash(stored_pw):
+                try:
+                    cur.execute(
+                        "UPDATE lecturers SET password = ? WHERE nidn = ?",
+                        (hash_password(plain_pw), rec["nidn"]),
+                    )
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+            conn.close()
+            lect = rec
         lect["classes"] = self.get_classes_by_lecturer(lect["nidn"])
         return lect
 
@@ -2818,6 +2841,9 @@ class DatabaseManager:
 
         if not clean_nidn or not clean_name or not clean_email or not clean_pw:
             return {"success": False, "message": "NIDN/Username, nama, email, dan kata sandi wajib diisi."}
+        if len(clean_pw) < 6:
+            return {"success": False, "message": "Kata sandi minimal terdiri dari 6 karakter."}
+        hashed_pw = hash_password(clean_pw)
 
         with self._db_lock():
             conn = self.get_connection()
@@ -2831,12 +2857,12 @@ class DatabaseManager:
                 cur.execute("""
                 INSERT INTO lecturers (id, nidn, name, title, email, password, prodi, role)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (clean_nidn, clean_nidn, clean_name, clean_title, clean_email, clean_pw, clean_prodi, clean_role))
+                """, (clean_nidn, clean_nidn, clean_name, clean_title, clean_email, hashed_pw, clean_prodi, clean_role))
             else:
                 cur.execute("""
                 INSERT INTO lecturers (nidn, name, title, email, password, prodi, role)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (clean_nidn, clean_name, clean_title, clean_email, clean_pw, clean_prodi, clean_role))
+                """, (clean_nidn, clean_name, clean_title, clean_email, hashed_pw, clean_prodi, clean_role))
 
             if clean_class and clean_course:
                 clean_display = self._derive_cohort_from_code(clean_class)
@@ -2871,20 +2897,23 @@ class DatabaseManager:
             return {"success": True, "message": f"Akun {clean_name} berhasil didaftarkan.", "nidn": clean_nidn, "role": clean_role}
 
     def change_lecturer_password(self, nidn: str, old_password: str, new_password: str) -> dict:
-        """Changes password for an authenticated lecturer."""
+        """Changes password for an authenticated lecturer using PBKDF2 verification & hashing."""
         clean_nidn = str(nidn).strip()
         clean_old = str(old_password).strip()
         clean_new = str(new_password).strip()
+        if len(clean_new) < 6:
+            return {"success": False, "message": "Kata sandi baru minimal terdiri dari 6 karakter."}
 
         with self._db_lock():
             conn = self.get_connection()
             cur = conn.cursor()
-            cur.execute("SELECT id FROM lecturers WHERE nidn = ? AND password = ?", (clean_nidn, clean_old))
-            if not cur.fetchone():
+            cur.execute("SELECT id, password FROM lecturers WHERE nidn = ?", (clean_nidn,))
+            row = cur.fetchone()
+            if not row or not verify_password(clean_old, dict(row).get("password", "")):
                 conn.close()
                 return {"success": False, "message": "Password lama salah."}
 
-            cur.execute("UPDATE lecturers SET password = ? WHERE nidn = ?", (clean_new, clean_nidn))
+            cur.execute("UPDATE lecturers SET password = ? WHERE nidn = ?", (hash_password(clean_new), clean_nidn))
             conn.commit()
             conn.close()
             return {"success": True, "message": "Password dosen berhasil diperbarui."}
@@ -3114,14 +3143,14 @@ class DatabaseManager:
 
             clean_pw = str(new_password).strip() if new_password is not None else ""
             if clean_pw:
-                if len(clean_pw) < 4:
+                if len(clean_pw) < 6:
                     conn.close()
-                    return {"success": False, "message": "Kata sandi baru minimal terdiri dari 4 karakter."}
+                    return {"success": False, "message": "Kata sandi baru minimal terdiri dari 6 karakter."}
                 cur.execute("""
                     UPDATE lecturers
                     SET name = ?, title = ?, email = ?, prodi = ?, role = ?, password = ?
                     WHERE nidn = ?
-                """, (next_name, next_title, next_email, next_prodi, next_role, clean_pw, canonical_nidn))
+                """, (next_name, next_title, next_email, next_prodi, next_role, hash_password(clean_pw), canonical_nidn))
             else:
                 cur.execute("""
                     UPDATE lecturers
