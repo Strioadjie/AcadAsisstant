@@ -98,10 +98,12 @@
     }
 
     /* =====================================================================
-       MYUNPAM THEME OVERRIDE: BIRU (#1888E8) + PUTIH (#FFFFFF) + TEKS HITAM
-       Tanpa abu-abu, tanpa warna-warni berlebih, kontras terjaga aman
+       MYUNPAM CLEAN PORTAL THEME (ANTI-AI-SLOP)
+       Warna: Biru (#1888E8), Putih (#FFFFFF), Teks Hitam (#000000),
+       Hijau Status Hadir (#16A34A), Merah Status Tidak Hadir / Error (#DC2626)
        ===================================================================== */
     body, html {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       background-color: #FFFFFF !important;
       color: #000000 !important;
     }
@@ -112,17 +114,31 @@
       color: #000000 !important;
     }
     #mainAppContainerCard > main {
-      background-color: #F4F9FF !important;
+      background-color: #F7FAFD !important;
       color: #000000 !important;
     }
     #mainAppContainerCard {
-      border-color: #BFDBFE !important;
+      border-color: #DCE8F5 !important;
     }
     #leftSidebarNav {
-      border-right-color: #BFDBFE !important;
+      border-right-color: #DCE8F5 !important;
     }
     #rightRailPanel {
-      border-left-color: #BFDBFE !important;
+      border-left-color: #DCE8F5 !important;
+    }
+
+    /* Tipografi sederhana & bersih ala MyUnpam (hindari bold berlebih / shadow ramai) */
+    h1, h2, h3, h4, .font-black, .font-extrabold {
+      font-weight: 600 !important;
+      letter-spacing: normal !important;
+    }
+    .rounded-2xl {
+      border-radius: 10px !important;
+    }
+    #mainAppContainerCard .shadow-xs,
+    #mainAppContainerCard .shadow-sm,
+    #mainAppContainerCard .shadow-md {
+      box-shadow: none !important;
     }
 
     /* 1. Seluruh teks pudar / abu-abu -> HITAM PEKAT (#000000) */
@@ -144,15 +160,13 @@
       background-color: #FFFFFF !important;
     }
 
-    /* 3. Border abu-abu -> Biru lembut MyUnpam */
+    /* 3. Border abu-abu -> Biru tipis rapi */
     [class*="border-slate-"], [class*="border-gray-"] {
-      border-color: #BFDBFE !important;
+      border-color: #DCE8F5 !important;
     }
 
-    /* 4. Hilangkan badge/banner warna-warni (amber, emerald, green, purple, indigo, cyan, teal, violet) */
+    /* 4. Hilangkan warna dekoratif ramai (amber, purple, indigo, cyan, teal, violet, yellow) -> Putih bersih */
     div[class*="bg-amber-"], span[class*="bg-amber-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5), p[class*="bg-amber-"],
-    div[class*="bg-emerald-"], span[class*="bg-emerald-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5), p[class*="bg-emerald-"],
-    div[class*="bg-green-"], span[class*="bg-green-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
     div[class*="bg-purple-"], span[class*="bg-purple-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
     div[class*="bg-indigo-"], span[class*="bg-indigo-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
     div[class*="bg-cyan-"], span[class*="bg-cyan-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
@@ -160,21 +174,38 @@
     div[class*="bg-violet-"], span[class*="bg-violet-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
     div[class*="bg-yellow-"], span[class*="bg-yellow-"]:not(.rounded-full.w-2):not(.rounded-full.w-1\.5),
     tr[class*="bg-amber-"], td[class*="bg-amber-"] {
-      background-color: #E3F2FD !important;
-      border-color: #90CAF9 !important;
+      background-color: #FFFFFF !important;
+      border-color: #BFDBFE !important;
       color: #000000 !important;
     }
-    [class*="text-amber-"], [class*="text-emerald-"], [class*="text-green-"],
-    [class*="text-purple-"], [class*="text-indigo-"], [class*="text-cyan-"],
-    [class*="text-teal-"], [class*="text-violet-"], [class*="text-yellow-"] {
+    [class*="text-amber-"], [class*="text-purple-"], [class*="text-indigo-"],
+    [class*="text-cyan-"], [class*="text-teal-"], [class*="text-violet-"], [class*="text-yellow-"] {
       color: #000000 !important;
     }
-    /* Titik indikator aktif memakai biru MyUnpam */
-    span.bg-emerald-500, span.bg-amber-500 {
+    /* Titik indikator netral memakai biru MyUnpam, titik hadir tetap hijau */
+    span.bg-amber-500 {
       background-color: #1888E8 !important;
     }
 
-    /* 5. Seragamkan seluruh tombol & blok aksi biru -> Biru MyUnpam (#1888E8) teks putih */
+    /* Kelas semantik Status Absensi (Hijau = Hadir, Merah = Tidak Hadir) */
+    .status-hadir {
+      background-color: #DCFCE7 !important;
+      border-color: #86EFAC !important;
+      color: #15803D !important;
+    }
+    .status-tidak-hadir {
+      background-color: #FEE2E2 !important;
+      border-color: #FCA5A5 !important;
+      color: #DC2626 !important;
+    }
+    [class*="text-emerald-"], [class*="text-green-"], .text-\[\#15803D\], .text-\[\#16A34A\] {
+      color: #15803D !important;
+    }
+    [class*="text-rose-"], [class*="text-red-"], .text-\[\#DC2626\] {
+      color: #DC2626 !important;
+    }
+
+    /* 5. Tombol aksi utama seragam Biru MyUnpam (#1888E8) teks putih */
     .bg-blue-600, .bg-blue-700, .bg-\[\#1D4ED8\], .bg-\[\#1E3A8A\],
     button.bg-\[\#1888E8\], button.bg-indigo-600, button.bg-emerald-600, button.bg-purple-600,
     button.bg-slate-800, button.bg-slate-900, button.bg-amber-100, button.bg-amber-50 {
@@ -195,13 +226,24 @@
     button.bg-amber-100:hover, button.bg-amber-50:hover {
       background-color: #1565C0 !important;
     }
-    /* Header tabel bersih ala MyUnpam (latar putih, teks biru/hitam tegas) */
+    /* Tombol destruktif tetap merah */
+    button.bg-rose-600, button.bg-red-600 {
+      background-color: #DC2626 !important;
+      border-color: #B91C1C !important;
+      color: #FFFFFF !important;
+    }
+    button.bg-rose-600 *, button.bg-red-600 * {
+      color: #FFFFFF !important;
+    }
+
+    /* Header tabel bersih ala MyUnpam (latar putih, border biru, judul biru) */
     table thead {
       background-color: #FFFFFF !important;
       border-bottom: 1.5px solid #BFDBFE !important;
     }
     table thead th {
-      color: #1565C0 !important;
+      color: #1888E8 !important;
+      font-weight: 600 !important;
     }
 
     /* Pertahankan teks putih pada elemen eksplisit text-white / banner biru / toast */
@@ -273,7 +315,7 @@
   <!-- Local Pure JS QR Code Scanner Engine -->
   <script src="/static/jsQR.min.js"></script>
 </head>
-<body class="bg-slate-100 min-h-[100dvh] text-slate-800 p-0 sm:p-3 lg:p-4 flex items-stretch lg:items-center justify-center font-sans antialiased overflow-x-hidden selection:bg-blue-700 selection:text-white">
+<body class="bg-white min-h-[100dvh] text-black p-0 flex items-stretch justify-center font-sans antialiased overflow-x-hidden selection:bg-[#1888E8] selection:text-white">
 
   <!-- ============================================== -->
   <!-- PORTAL LOGIN DOSEN DUA KOLOM (LANDING GATE)    -->
@@ -372,17 +414,17 @@
     </div>
   </div>
 
-  <!-- MAIN ACAD ASSISTANT CONTAINER CARD (HIDDEN UNTIL AUTHENTICATED) -->
-  <div id="mainAppContainerCard" class="hidden w-full max-w-[1600px] bg-white sm:rounded-2xl shadow-sm overflow-hidden flex-col lg:flex-row min-h-[100dvh] sm:min-h-[calc(100dvh-1.5rem)] lg:h-[calc(100dvh-2rem)] lg:min-h-[680px] border border-slate-200 relative">
+  <!-- MAIN ACAD ASSISTANT CONTAINER (FULL-BLEED MYUNPAM 2-COLUMN LAYOUT) -->
+  <div id="mainAppContainerCard" class="hidden w-full bg-white overflow-hidden flex-col lg:flex-row min-h-[100dvh] lg:h-[100dvh] relative">
 
-    <!-- MOBILE BACKDROPS FOR RESPONSIVE DRAWERS -->
-    <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs"></div>
-    <div id="rightPanelBackdrop" onclick="toggleRightPanel(false)" class="fixed inset-0 bg-slate-900/40 z-40 hidden xl:hidden backdrop-blur-xs"></div>
+    <!-- MOBILE & DRAWER BACKDROPS -->
+    <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+    <div id="rightPanelBackdrop" onclick="toggleRightPanel(false)" class="fixed inset-0 bg-slate-900/40 z-40 hidden"></div>
 
     <!-- ============================================== -->
     <!-- COLUMN 1: LEFT SIDEBAR NAVIGATION              -->
     <!-- ============================================== -->
-    <aside id="leftSidebarNav" class="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] lg:static lg:w-60 xl:w-64 bg-white border-r border-slate-100 flex flex-col justify-between p-5 lg:p-6 safe-area-pb flex-shrink-0 overflow-y-auto scrollbar-thin transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-2xl lg:shadow-none">
+    <aside id="leftSidebarNav" class="fixed inset-y-0 left-0 z-50 w-[min(17rem,85vw)] lg:static lg:w-60 bg-white border-r border-[#DCE8F5] flex flex-col justify-between p-4 sm:p-5 safe-area-pb flex-shrink-0 overflow-y-auto scrollbar-thin transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
       <div class="space-y-7">
         
         <!-- Brand / Acad Assistant Logo with Official UNPAM Logo -->
@@ -463,10 +505,10 @@
     <!-- ============================================== -->
     <!-- COLUMN 2: CENTER MAIN CONTENT AREA             -->
     <!-- ============================================== -->
-    <main class="flex-1 flex flex-col bg-white min-w-0 p-3.5 sm:p-5 lg:p-6 safe-area-pb overflow-y-auto space-y-5 sm:space-y-6 lg:h-full scrollbar-thin">
+    <main class="flex-1 flex flex-col bg-[#F7FAFD] min-w-0 p-0 overflow-y-auto lg:h-full scrollbar-thin">
 
-      <!-- TOP BAR -->
-      <header id="mainTopHeader" class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 sm:gap-3 bg-[#1888E8] text-white p-3 sm:p-3.5 sm:px-5 rounded-2xl border border-[#1565C0] relative z-30">
+      <!-- TOP BAR (FLUSH MYUNPAM BLUE HEADER) -->
+      <header id="mainTopHeader" class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 sm:gap-3 bg-[#1888E8] text-white px-4 sm:px-6 py-3 border-b border-[#1565C0] relative z-30 shrink-0">
         
         <!-- Left: Hamburger (Mobile) + Global Quick Search -->
         <div class="flex items-center space-x-2 sm:space-x-2.5 flex-1 min-w-0">
@@ -541,48 +583,44 @@
       </header>
 
       <!-- ACTIVE TAB VIEWS CONTAINER -->
-      <div class="space-y-5 sm:space-y-6 pt-1 sm:pt-2">
-        <section id="view-dashboard" class="tab-content space-y-5 sm:space-y-6">
+      <div class="p-4 sm:p-6 safe-area-pb space-y-5 flex-1">
+        <section id="view-dashboard" class="tab-content space-y-5">
 
-      <!-- HERO GREETING BANNER (MYUNPAM BLUE) -->
-      <div class="w-full relative overflow-hidden rounded-2xl bg-[#1888E8] border border-[#1565C0] p-4 sm:p-6 lg:p-7 text-white shadow-xs">
-
-        <div class="relative z-10 space-y-2 max-w-2xl">
-          <div class="flex items-start sm:items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0">
-              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-            </div>
-            <h2 class="text-base sm:text-2xl font-black tracking-tight leading-snug">
-              Selamat Datang, <span id="heroLecturerName">Satrio Adjie Wicaksono, S.Kom., M.Kom.</span>
-            </h2>
-          </div>
-          <p id="headerSubtitle" class="text-xs sm:text-sm text-blue-100 font-medium leading-relaxed">
-            Portal Akademik Dosen &bull; Universitas Pamulang &bull; Program Studi Teknik Informatika S-1
+      <!-- HEADER RINGKAS MYUNPAM (SIMPEL & TIDAK RAMAI) -->
+      <div class="bg-white rounded-lg border border-[#DCE8F5] px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <h2 class="text-base sm:text-lg font-semibold text-black leading-snug">
+            Selamat Datang, <span id="heroLecturerName">Satrio Adjie Wicaksono, S.Kom., M.Kom.</span>
+          </h2>
+          <p class="text-xs text-black leading-relaxed">
+            <span id="headerCourseName" class="font-semibold">Manajemen Proyek Informatika</span>
+            &bull; Kelas <span id="headerClassCode" class="font-semibold">07TPLP003</span>
+            &bull; <span id="headerStudentCount">32</span> Mahasiswa
+            &bull; <span id="sksBadge">2 SKS (14 Pertemuan)</span>
           </p>
-          <div class="pt-1.5 sm:pt-2 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-blue-100">
-            <span class="bg-white/15 px-2.5 py-1 sm:px-3 rounded-xl font-semibold border border-white/15" id="headerCourseName">Manajemen Proyek Informatika</span>
-            <span class="bg-white/15 px-2.5 py-1 sm:px-3 rounded-xl font-semibold border border-white/15">Kelas <span id="headerClassCode">07TPLP003</span></span>
-            <span class="bg-white/15 px-2.5 py-1 sm:px-3 rounded-xl font-semibold border border-white/15"><span id="headerStudentCount">32</span> Mahasiswa</span>
-            <span class="bg-white/15 px-2.5 py-1 sm:px-3 rounded-xl font-semibold border border-white/15" id="sksBadge">2 SKS (14 Pertemuan)</span>
-          </div>
+          <p id="headerSubtitle" class="text-[11px] text-black hidden">Portal Akademik Dosen • Universitas Pamulang</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleDashboardClassesList()" id="btnToggleDashboardClasses" class="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F0F7FF] text-black border border-[#BFDBFE] text-xs font-semibold transition cursor-pointer">
+            Daftar Kelas (6)
+          </button>
+          <button type="button" onclick="openClassSelectionModal()" class="px-3 py-1.5 rounded-lg bg-[#1888E8] hover:bg-[#1565C0] text-white text-xs font-semibold transition cursor-pointer">
+            Ganti Kelas
+          </button>
         </div>
       </div>
 
-      <!-- DAFTAR KELAS PERKULIAHAN DIAMPU (UNIVERSITAS PAMULANG) -->
-      <div class="space-y-3.5">
+      <!-- DAFTAR KELAS PERKULIAHAN DIAMPU (TERSEMBUNYI SECARA DEFAULT AGAR BERANDA RAPI) -->
+      <div id="dashboardClassesCollapsible" class="hidden space-y-3 bg-white rounded-lg border border-[#DCE8F5] p-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
+            <h3 class="text-sm font-semibold text-black flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-[#1888E8]"></i>
               <span>Daftar Kelas Perkuliahan Diampu</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Mata Kuliah Aktif: <strong id="activeCourseSummaryLabel" class="text-blue-600 font-bold">Manajemen Proyek Informatika</strong> &bull; Pilih kartu kelas di bawah untuk membuka kelas.</p>
+            <p class="text-xs text-black mt-0.5">Mata Kuliah Aktif: <strong id="activeCourseSummaryLabel" class="text-[#1888E8] font-semibold">Manajemen Proyek Informatika</strong> &bull; Semester Ganjil 2026/2027</p>
           </div>
-          <div class="flex items-center space-x-2">
-            <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
-              Semester Ganjil 2026/2027
-            </span>
-          </div>
+          <button type="button" onclick="toggleDashboardClassesList(false)" class="text-xs text-[#1888E8] font-semibold hover:underline cursor-pointer">Tutup</button>
         </div>
 
         <!-- 5 Interactive University Class Cards (07TPLP001 s/d 07TPLP005) -->
@@ -803,132 +841,89 @@
         </div>
       </div>
 
-      <!-- RINGKASAN KEHADIRAN SESI -->
-      <div class="space-y-3.5">
+      <!-- RINGKASAN BERANDA (1 BARIS RAPI: HADIR HIJAU, TIDAK HADIR MERAH, KUIS, PENDAMPINGAN) -->
+      <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-extrabold text-slate-800">Ringkasan Kehadiran Sesi</h3>
-          <span id="specAttendanceSessionBadge" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-xl">Sesi Pertemuan Aktif</span>
+          <h3 class="text-sm font-semibold text-black">Ringkasan Akademik Sesi</h3>
+          <span id="specAttendanceSessionBadge" class="text-xs font-semibold text-[#1888E8] bg-white border border-[#BFDBFE] px-2.5 py-1 rounded-lg">Sesi Pertemuan Aktif</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           
-          <!-- Ring 1: Hadir (MyUnpam Blue #1888E8) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 flex flex-col items-center justify-center text-center">
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-              <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#E3F2FD" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleHadir" cx="50" cy="50" r="38" stroke="#1888E8" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
+          <!-- Ringkasan 1: Hadir (HIJAU) -->
+          <div class="bg-white rounded-lg p-4 border border-[#DCE8F5] flex items-center gap-3.5">
+            <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+              <svg class="w-14 h-14 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" stroke="#DCFCE7" stroke-width="10" fill="transparent"></circle>
+                <circle id="specCircleHadir" cx="50" cy="50" r="38" stroke="#16A34A" stroke-width="10" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
               </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specHadirCount" class="text-2xl sm:text-3xl font-black text-black">0</span>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="specHadirCount" class="text-sm font-semibold text-[#15803D]">0</span>
               </div>
             </div>
-            <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#1888E8]"></span>
-              <span id="specRatioHadir" class="text-xs font-bold text-black">0/32</span>
-              <span class="text-[11px] text-black font-semibold">Hadir</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                <span class="text-xs font-semibold text-[#15803D]">Hadir</span>
+              </div>
+              <div class="text-base font-semibold text-black mt-0.5"><span id="kpi-attendance-rate">--%</span></div>
+              <div class="text-xs text-black"><span id="specRatioHadir">0/32</span> (<span id="kpi-active-meeting">P1</span>)<span id="kpi-attendance-count" class="hidden"></span></div>
             </div>
           </div>
 
-          <!-- Ring 2: Tidak Hadir (Red Accent #DC2626) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200 flex flex-col items-center justify-center text-center">
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-              <svg class="w-24 h-24 sm:w-28 sm:h-28 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" stroke="#E3F2FD" stroke-width="8" fill="transparent"></circle>
-                <circle id="specCircleAlpa" cx="50" cy="50" r="38" stroke="#DC2626" stroke-width="8" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
+          <!-- Ringkasan 2: Tidak Hadir (MERAH) -->
+          <div class="bg-white rounded-lg p-4 border border-[#DCE8F5] flex items-center gap-3.5">
+            <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+              <svg class="w-14 h-14 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" stroke="#FEE2E2" stroke-width="10" fill="transparent"></circle>
+                <circle id="specCircleAlpa" cx="50" cy="50" r="38" stroke="#DC2626" stroke-width="10" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" fill="transparent" class="transition-all duration-500"></circle>
               </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="specAlpaCount" class="text-2xl sm:text-3xl font-black text-black">0</span>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="specAlpaCount" class="text-sm font-semibold text-[#DC2626]">0</span>
               </div>
             </div>
-            <div class="mt-3 flex items-center space-x-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
-              <span id="specRatioAlpa" class="text-xs font-bold text-black">0/32</span>
-              <span class="text-[11px] text-black font-semibold">Tidak Hadir</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>
+                <span class="text-xs font-semibold text-[#DC2626]">Tidak Hadir</span>
+              </div>
+              <div class="text-base font-semibold text-black mt-0.5"><span id="specRatioAlpa">0/32</span></div>
+              <div class="text-xs text-black">Belum tercatat hadir</div>
             </div>
+          </div>
+
+          <!-- Ringkasan 3: Evaluasi Kuis -->
+          <div class="bg-white rounded-lg p-4 border border-[#DCE8F5] flex flex-col justify-center">
+            <span class="text-xs font-semibold text-black">Kuis &amp; Ulasan Materi</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="kpi-quizzes-count" class="text-xl font-semibold text-[#1888E8]">--</span>
+              <span class="text-xs text-black">sesi kuis terdaftar</span>
+            </div>
+            <p class="text-xs text-black mt-1">Perlu ulasan: <strong id="kpi-need-review" class="text-[#DC2626]">--</strong> topik</p>
+          </div>
+
+          <!-- Ringkasan 4: Pendampingan -->
+          <div class="bg-white rounded-lg p-4 border border-[#DCE8F5] flex flex-col justify-center">
+            <span class="text-xs font-semibold text-black">Mahasiswa Perlu Bimbingan</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="kpi-at-risk" class="text-xl font-semibold text-[#DC2626]">--</span>
+              <span class="text-xs text-black">mahasiswa</span>
+            </div>
+            <p class="text-xs text-black mt-1">Kehadiran atau nilai di bawah batas</p>
           </div>
 
         </div>
       </div>
 
-      
       <!-- EVALUASI KETUNTASAN BANNER -->
-      <div id="earlyAlertBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-wrap sm:flex-nowrap items-start gap-3.5 shadow-xs animate-fade-in">
-        <div class="p-2.5 bg-amber-100 rounded-2xl text-amber-700 mt-0.5 shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      <div id="earlyAlertBanner" class="hidden bg-white border border-[#DC2626] rounded-lg p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm font-semibold text-[#DC2626]">Evaluasi Ketuntasan &amp; Tindak Lanjut Kelas</h3>
+          <p id="earlyAlertText" class="text-xs text-black mt-0.5">Rerata skor kuis pada pokok bahasan terkait berada di bawah 50%. Disarankan meninjau ulang materi pada pertemuan berikutnya.</p>
         </div>
-        <div class="flex-1 min-w-0">
-          <h3 class="text-sm font-black text-amber-900">Evaluasi Ketuntasan &amp; Tindak Lanjut Kelas</h3>
-          <p id="earlyAlertText" class="text-xs text-amber-800 mt-1 font-medium">Rerata skor kuis pada pokok bahasan terkait berada di bawah 50%. Disarankan meninjau ulang materi pada pertemuan berikutnya.</p>
-        </div>
-        <button onclick="switchTab('autoquiz')" class="text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl shadow-xs transition shrink-0">
+        <button onclick="switchTab('autoquiz')" class="text-xs bg-[#1888E8] hover:bg-[#1565C0] text-white font-semibold px-3.5 py-2 rounded-lg transition shrink-0 cursor-pointer">
           Lihat Analisis
         </button>
-      </div>
-
-      <!-- 4 KPI CARDS -->
-      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        
-        <!-- KPI 1: Kehadiran Pertemuan -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-xs hover:border-emerald-400 hover:shadow-md transition min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">Kehadiran Pertemuan</span>
-            <div class="p-2 sm:p-2.5 rounded-2xl bg-emerald-50 text-emerald-600 shrink-0">
-              <i data-lucide="user-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div class="mt-2.5 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span id="kpi-attendance-rate" class="text-2xl sm:text-3xl font-black text-slate-900">--%</span>
-            <span id="kpi-attendance-count" class="text-[11px] sm:text-xs text-slate-500 font-semibold">(0/32 Mhs)</span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Sesi Aktif: <span id="kpi-active-meeting" class="text-emerald-700 font-bold">P1</span></p>
-        </div>
-
-        <!-- KPI 2: Kuis Aktif -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-xs hover:border-blue-400 hover:shadow-md transition min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">Kuis Terdaftar</span>
-            <div class="p-2 sm:p-2.5 rounded-2xl bg-blue-50 text-blue-600 shrink-0">
-              <i data-lucide="clipboard-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div class="mt-2.5 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span id="kpi-quizzes-count" class="text-2xl sm:text-3xl font-black text-slate-900">--</span>
-            <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">sesi evaluasi</span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Rekap evaluasi kelas aktif</p>
-        </div>
-
-        <!-- KPI 3: Topik Perlu Review -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-xs hover:border-amber-400 hover:shadow-md transition min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">Topik Perlu Ulasan</span>
-            <div class="p-2 sm:p-2.5 rounded-2xl bg-amber-50 text-amber-600 shrink-0">
-              <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div class="mt-2.5 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span id="kpi-need-review" class="text-2xl sm:text-3xl font-black text-amber-600">--</span>
-            <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">pokok bahasan</span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-amber-700 mt-1 font-medium">Ketuntasan di bawah 40%</p>
-        </div>
-
-        <!-- KPI 4: Perlu Pendampingan -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-xs hover:border-rose-400 hover:shadow-md transition min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">Perlu Pendampingan</span>
-            <div class="p-2 sm:p-2.5 rounded-2xl bg-rose-50 text-rose-600 shrink-0">
-              <i data-lucide="shield-alert" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-            </div>
-          </div>
-          <div class="mt-2.5 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span id="kpi-at-risk" class="text-2xl sm:text-3xl font-black text-rose-600">--</span>
-            <span class="text-[11px] sm:text-xs text-slate-500 font-semibold">mahasiswa</span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-1 font-medium">Kehadiran atau nilai di bawah batas</p>
-        </div>
-
       </div>
 
       <!-- CHARTS SECTION: ATTENDANCE TREND & QUIZ MASTERY -->
@@ -1895,9 +1890,9 @@
     </main>
 
     <!-- ============================================== -->
-    <!-- COLUMN 3: RIGHT RAIL PANEL (RESPONSIVE)        -->
+    <!-- COLUMN 3: SLIDE-OVER PROFILE DRAWER (ON DEMAND)-->
     <!-- ============================================== -->
-    <aside id="rightRailPanel" class="hidden xl:flex fixed inset-y-0 right-0 z-50 w-[min(20rem,90vw)] xl:static xl:w-80 bg-white border-l border-slate-100 flex-col p-5 xl:p-6 safe-area-pb space-y-6 flex-shrink-0 overflow-y-auto xl:h-full scrollbar-thin shadow-2xl xl:shadow-none transition-all duration-300">
+    <aside id="rightRailPanel" class="hidden fixed inset-y-0 right-0 z-50 w-[min(20rem,90vw)] bg-white border-l border-[#DCE8F5] flex-col p-5 safe-area-pb space-y-5 flex-shrink-0 overflow-y-auto scrollbar-thin shadow-xl transition-all duration-200">
       
       <!-- PANEL HEADER & CLOSE BUTTON -->
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">

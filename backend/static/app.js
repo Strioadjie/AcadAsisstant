@@ -1047,68 +1047,60 @@ function closeMobileSidebar() {
   toggleMobileSidebar(false);
 }
 
+function toggleDashboardClassesList(forceState) {
+  const el = document.getElementById("dashboardClassesCollapsible");
+  const btn = document.getElementById("btnToggleDashboardClasses");
+  if (!el) return;
+  const isHidden = el.classList.contains("hidden");
+  const shouldShow = forceState !== undefined ? Boolean(forceState) : isHidden;
+  el.classList.toggle("hidden", !shouldShow);
+  if (btn) {
+    btn.textContent = shouldShow ? "Tutup Daftar Kelas" : "Daftar Kelas (6)";
+  }
+}
+window.toggleDashboardClassesList = toggleDashboardClassesList;
+
 function toggleRightPanel(forceState, silent = false) {
   const panel = document.getElementById("rightRailPanel");
   const profileBtn = document.getElementById("headerLecturerProfileBtn");
-  const chevron = document.getElementById("headerLecturerChevron");
   const backdrop = document.getElementById("rightPanelBackdrop");
   if (!panel) return;
 
-  const isDrawerViewport = window.innerWidth < 1280;
   const isCurrentlyHidden = panel.classList.contains("hidden");
   const shouldOpen = forceState !== undefined ? Boolean(forceState) : isCurrentlyHidden;
 
   if (shouldOpen) {
     panel.classList.remove("hidden", "lg:hidden", "xl:hidden");
     panel.classList.add("flex");
-    if (!isDrawerViewport) {
-      try { localStorage.setItem("acad_right_panel_hidden", "false"); } catch(e){}
-      if (backdrop) backdrop.classList.add("hidden");
-    } else if (backdrop) {
-      backdrop.classList.remove("hidden");
-    }
+    if (backdrop) backdrop.classList.remove("hidden");
     if (profileBtn) {
-      profileBtn.classList.add("bg-blue-50/80", "ring-1", "ring-blue-200/80");
+      profileBtn.classList.add("bg-white/20");
       profileBtn.title = "Klik untuk menyembunyikan Profil Dosen & Info";
     }
-    if (chevron) chevron.classList.add("text-blue-700");
     if (!silent) showAppToast("Panel Profil Dosen ditampilkan.");
   } else {
-    panel.classList.add("hidden", "xl:hidden");
-    panel.classList.remove("flex", "lg:hidden");
+    panel.classList.add("hidden");
+    panel.classList.remove("flex");
     if (backdrop) backdrop.classList.add("hidden");
-    if (!isDrawerViewport) {
-      try { localStorage.setItem("acad_right_panel_hidden", "true"); } catch(e){}
-    }
     if (profileBtn) {
-      profileBtn.classList.remove("bg-blue-50/80", "ring-1", "ring-blue-200/80");
+      profileBtn.classList.remove("bg-white/20");
       profileBtn.title = "Klik untuk menampilkan Profil Dosen & Info";
     }
-    if (chevron) chevron.classList.remove("text-blue-700");
-    if (!silent) showAppToast("Panel Profil Dosen disembunyikan. Area kerja diperluas.");
+    if (!silent) showAppToast("Panel Profil Dosen disembunyikan.");
   }
   if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
 }
 
 function initRightPanelState() {
   try {
-    if (window.innerWidth < 1280) {
-      toggleRightPanel(false, true);
-    } else {
-      const isHidden = localStorage.getItem("acad_right_panel_hidden") === "true";
-      toggleRightPanel(!isHidden, true);
-    }
+    toggleRightPanel(false, true);
   } catch(e){}
 }
 
 window.addEventListener("resize", () => {
-  const backdrop = document.getElementById("rightPanelBackdrop");
   const mobileBg = document.getElementById("mobileSidebarBackdrop");
   if (window.innerWidth >= 1024 && mobileBg) {
     mobileBg.classList.add("hidden");
-  }
-  if (window.innerWidth >= 1280 && backdrop) {
-    backdrop.classList.add("hidden");
   }
 });
 
@@ -1284,12 +1276,12 @@ function switchTab(tabId) {
 
   // Update nav buttons (MyUnpam sidebar styling: putih bersih, teks hitam, aktif biru muda)
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer";
+    btn.className = "tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium text-black hover:text-[#1888E8] hover:bg-[#F0F7FF] transition cursor-pointer";
   });
   syncAdminRoleVisibility();
   const activeBtn = document.getElementById(`tab-${tabId}`);
   if (activeBtn && !activeBtn.classList.contains("hidden")) {
-    activeBtn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-[#1565C0] bg-[#D8ECFF] transition cursor-pointer";
+    activeBtn.className = "tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-semibold text-[#1888E8] bg-[#D8ECFF] transition cursor-pointer";
   }
 
   // Hide all sections, show active
@@ -2436,19 +2428,19 @@ function handleScanResult(res, isManualAction = false, scannedNim = null, skipSo
   if (res.wrong_class) {
     currentHeldCardStatus = 'WRONG_CLASS';
     if (details) details.classList.remove("hidden");
-    if (card) card.className = "bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-center min-h-[220px] shadow-xs flex flex-col items-center justify-center transition";
+    if (card) card.className = "bg-white border-2 border-[#1888E8] rounded-lg p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition";
     if (iconBox) {
-      iconBox.className = "w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mb-3 border border-amber-300";
+      iconBox.className = "w-12 h-12 rounded-full bg-[#E3F2FD] text-[#1888E8] flex items-center justify-center mb-3 border border-[#BFDBFE]";
       iconBox.innerHTML = `<i data-lucide="alert-triangle" class="w-6 h-6"></i>`;
     }
     if (headline) {
       headline.textContent = "MAHASISWA DARI KELAS LAIN";
-      headline.className = "text-base font-bold text-amber-900";
+      headline.className = "text-base font-semibold text-black";
     }
     if (subtext) subtext.textContent = res.message || "Mahasiswa tidak terdaftar pada sesi kelas aktif ini.";
     if (badge) {
       badge.textContent = "Kelas Lain";
-      badge.className = "text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold border border-amber-300";
+      badge.className = "text-xs bg-white text-black px-2.5 py-0.5 rounded-full font-semibold border border-[#BFDBFE]";
     }
 
     const st = res.student || {};
@@ -2466,19 +2458,19 @@ function handleScanResult(res, isManualAction = false, scannedNim = null, skipSo
   if (res.session_open === false) {
     currentHeldCardStatus = 'SESSION_CLOSED';
     if (details) details.classList.add("hidden");
-    if (card) card.className = "bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition shadow-xs";
+    if (card) card.className = "bg-white border-2 border-[#DC2626] rounded-lg p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition";
     if (iconBox) {
-      iconBox.className = "w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mb-3 border border-amber-300";
+      iconBox.className = "w-12 h-12 rounded-full status-tidak-hadir flex items-center justify-center mb-3 border border-[#FCA5A5]";
       iconBox.innerHTML = `<i data-lucide="lock" class="w-6 h-6"></i>`;
     }
     if (headline) {
       headline.textContent = "SESI PRESENSI BELUM DIBUKA";
-      headline.className = "text-sm font-bold text-amber-900";
+      headline.className = "text-sm font-semibold text-[#DC2626]";
     }
     if (subtext) subtext.textContent = "Dosen harus membuka sesi pertemuan terlebih dahulu sebelum kartu dapat dipindai.";
     if (badge) {
       badge.textContent = "Sesi Ditutup";
-      badge.className = "text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold border border-amber-300";
+      badge.className = "text-xs status-tidak-hadir px-2.5 py-0.5 rounded-full font-semibold border";
     }
     safeCreateIcons();
     return;
@@ -2527,40 +2519,40 @@ function handleScanResult(res, isManualAction = false, scannedNim = null, skipSo
     }
 
     if (res.already_attended) {
-      // Amber Alert: Sudah Melakukan Presensi di Pertemuan Ini
+      // Sudah Melakukan Presensi (Putih border biru, teks hitam)
       currentHeldCardStatus = 'ALREADY_ATTENDED';
-      if (card) card.className = "bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 text-center min-h-[220px] shadow-xs flex flex-col items-center justify-center transition";
+      if (card) card.className = "bg-white border-2 border-[#1888E8] rounded-lg p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition";
       if (iconBox) {
-        iconBox.className = "w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mb-3 border border-amber-300";
+        iconBox.className = "w-12 h-12 rounded-full bg-[#E3F2FD] text-[#1888E8] flex items-center justify-center mb-3 border border-[#BFDBFE]";
         iconBox.innerHTML = `<i data-lucide="info" class="w-6 h-6"></i>`;
       }
       if (headline) {
         headline.textContent = "SUDAH MELAKUKAN PRESENSI";
-        headline.className = "text-base font-bold text-amber-900";
+        headline.className = "text-base font-semibold text-black";
       }
       if (subtext) subtext.textContent = `Mahasiswa ${st.name} telah tercatat hadir pada pukul ${st.timestamp}. Duplikasi ditolak.`;
       if (badge) {
-        badge.textContent = "Duplikasi Ditolak";
-        badge.className = "text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold border border-amber-300";
+        badge.textContent = "Sudah Hadir";
+        badge.className = "text-xs status-hadir px-2.5 py-0.5 rounded-full font-semibold border";
       }
 
       if (!skipSound) playNotificationSound("warning");
     } else {
-      // Green Alert: Presensi Berhasil Pertama Kali
+      // Hijau: Presensi Berhasil Pertama Kali
       currentHeldCardStatus = 'SUCCESS';
-      if (card) card.className = "bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-5 text-center min-h-[220px] shadow-xs flex flex-col items-center justify-center transition";
+      if (card) card.className = "bg-emerald-50 border-2 border-[#16A34A] rounded-lg p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition";
       if (iconBox) {
-        iconBox.className = "w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mb-3 border border-emerald-300";
+        iconBox.className = "w-12 h-12 rounded-full status-hadir flex items-center justify-center mb-3 border border-[#86EFAC]";
         iconBox.innerHTML = `<i data-lucide="check-circle" class="w-6 h-6"></i>`;
       }
       if (headline) {
         headline.textContent = "PRESENSI BERHASIL";
-        headline.className = "text-base font-bold text-emerald-800";
+        headline.className = "text-base font-semibold text-[#15803D]";
       }
       if (subtext) subtext.textContent = `Kehadiran ${st.name} (${st.nim}) berhasil diverifikasi dan dicatat ke database.`;
       if (badge) {
-        badge.textContent = "Terverifikasi";
-        badge.className = "text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold border border-emerald-300";
+        badge.textContent = "Hadir";
+        badge.className = "text-xs status-hadir px-2.5 py-0.5 rounded-full font-semibold border";
       }
 
       if (!skipSound) playNotificationSound("success");
@@ -2624,11 +2616,11 @@ function populateVerifiedAttendanceCard(latest) {
   if (elMethod) elMethod.textContent = latest.method || "Tercatat di Sesi Ini";
   const card = document.getElementById("attendanceAlertCard");
   if (card) {
-    card.className = "bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-5 text-center min-h-[220px] shadow-xs flex flex-col items-center justify-center transition";
+    card.className = "bg-emerald-50 border-2 border-[#16A34A] rounded-lg p-5 text-center min-h-[220px] flex flex-col items-center justify-center transition";
     const hl = document.getElementById("alertHeadline");
     if (hl) {
       hl.textContent = "PRESENSI BERHASIL";
-      hl.className = "text-base font-bold text-emerald-800";
+      hl.className = "text-base font-semibold text-[#15803D]";
     }
     const sub = document.getElementById("alertSubtext");
     if (sub) sub.textContent = `Kehadiran ${latest.name} (${latest.nim}) berhasil diverifikasi dan dicatat ke database.`;
@@ -4444,21 +4436,20 @@ function renderStudentsTable(students) {
   tbody.innerHTML = students.map((st, idx) => {
     let clusterBadge = "";
     if (st.cluster === "Mastered") {
-      clusterBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Menguasai</span>`;
+      clusterBadge = `<span class="status-hadir px-2.5 py-0.5 rounded-full text-[10px] font-semibold border">Menguasai</span>`;
     } else if (st.cluster === "Borderline") {
-      clusterBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Cukup</span>`;
+      clusterBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white text-black border border-[#BFDBFE]">Cukup</span>`;
     } else {
-      clusterBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Perlu Bimbingan</span>`;
+      clusterBadge = `<span class="status-tidak-hadir px-2.5 py-0.5 rounded-full text-[10px] font-semibold border">Perlu Bimbingan</span>`;
     }
 
-    const isEven = idx % 2 === 0;
-    const rowBg = isEven ? "bg-white" : "bg-slate-50/60";
+    const rowBg = "bg-white";
 
     if (currentStudentMeetingFilter) {
       const isPresent = st.meeting_attendance_status === "Hadir";
       const attBadge = isPresent
-        ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E3F2FD] text-[#1565C0] border border-[#90CAF9]">Hadir</span>`
-        : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-red-600 border border-red-300">Tidak Hadir</span>`;
+        ? `<span class="status-hadir inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>Hadir</span>`
+        : `<span class="status-tidak-hadir inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"><span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>Tidak Hadir</span>`;
 
       const ts = st.meeting_attendance_timestamp || "-";
       const mtd = st.meeting_attendance_method || "Belum tercatat";
@@ -5672,15 +5663,17 @@ async function loadAttendanceTable() {
       const isPresent = r.status === "Hadir";
       const displayStatus = isPresent ? "Hadir" : "Tidak Hadir";
       const statusColor = isPresent
-        ? "bg-[#E3F2FD] text-[#1565C0] font-bold border border-[#90CAF9] whitespace-nowrap"
-        : "bg-white text-red-600 font-bold border border-red-300 whitespace-nowrap";
+        ? "status-hadir font-semibold border whitespace-nowrap"
+        : "status-tidak-hadir font-semibold border whitespace-nowrap";
+      const dotColor = isPresent ? "bg-[#16A34A]" : "bg-[#DC2626]";
       return `
-        <tr class="bg-white hover:bg-[#F0F7FF] transition border-b border-blue-100">
+        <tr class="bg-white hover:bg-[#F0F7FF] transition border-b border-[#DCE8F5]">
           <td class="py-2.5 px-3.5 font-mono text-black font-medium text-xs whitespace-nowrap">${idx + 1}</td>
-          <td class="py-2.5 px-3.5 font-mono font-bold text-black text-xs whitespace-nowrap">${r.nim}</td>
-          <td class="py-2.5 px-3.5 font-bold text-black text-xs whitespace-nowrap">${r.name}</td>
+          <td class="py-2.5 px-3.5 font-mono font-semibold text-black text-xs whitespace-nowrap">${r.nim}</td>
+          <td class="py-2.5 px-3.5 font-semibold text-black text-xs whitespace-nowrap">${r.name}</td>
           <td class="py-2.5 px-3.5 whitespace-nowrap">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusColor}">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusColor}">
+              <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
               ${displayStatus}
             </span>
           </td>
@@ -5689,10 +5682,10 @@ async function loadAttendanceTable() {
           <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
             <div class="inline-flex items-center justify-end whitespace-nowrap">
               <select onchange="updateStudentAttendanceManual('${r.nim}', this.value)"
-                class="text-xs font-semibold rounded-xl px-2.5 py-1 border transition focus:outline-hidden cursor-pointer whitespace-nowrap ${
+                class="text-xs font-semibold rounded-lg px-2.5 py-1 border bg-white transition focus:outline-hidden cursor-pointer whitespace-nowrap ${
                   isPresent
-                    ? 'bg-[#E3F2FD] text-[#1565C0] border-[#90CAF9]'
-                    : 'bg-white text-black border-blue-200'
+                    ? 'text-[#15803D] border-[#86EFAC]'
+                    : 'text-[#DC2626] border-[#FCA5A5]'
                 }">
                 <option value="Hadir" ${isPresent ? 'selected' : ''}>Hadir</option>
                 <option value="Tidak Hadir" ${!isPresent ? 'selected' : ''}>Tidak Hadir</option>

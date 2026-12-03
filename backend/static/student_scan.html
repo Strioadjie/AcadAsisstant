@@ -21,12 +21,15 @@
     @supports (-webkit-touch-callout: none) {
       input, textarea, select { font-size: 16px !important; }
     }
-    body, html { background-color: #FFFFFF !important; color: #000000 !important; }
+    body, html { background-color: #FFFFFF !important; color: #000000 !important; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; }
+    h1, h2, h3, h4, .font-black, .font-extrabold { font-weight: 600 !important; letter-spacing: normal !important; }
     [class*="text-slate-"], [class*="text-gray-"], [class*="text-\[#64748B\]"] { color: #000000 !important; }
     [class*="bg-slate-"], [class*="bg-gray-"] { background-color: #FFFFFF !important; }
-    [class*="border-slate-"], [class*="border-gray-"] { border-color: #BFDBFE !important; }
-    [class*="bg-amber-"], [class*="bg-emerald-"] { background-color: #E3F2FD !important; border-color: #90CAF9 !important; color: #000000 !important; }
-    [class*="text-amber-"], [class*="text-emerald-"] { color: #000000 !important; }
+    [class*="border-slate-"], [class*="border-gray-"] { border-color: #DCE8F5 !important; }
+    [class*="bg-amber-"] { background-color: #FFFFFF !important; border-color: #BFDBFE !important; color: #000000 !important; }
+    [class*="text-amber-"] { color: #000000 !important; }
+    [class*="text-emerald-"], [class*="text-green-"] { color: #15803D !important; }
+    [class*="text-rose-"], [class*="text-red-"] { color: #DC2626 !important; }
     button.bg-blue-600, button.bg-emerald-600, button.bg-\[\#2563EB\] { background-color: #1888E8 !important; color: #FFFFFF !important; border-color: #1565C0 !important; }
     .bg-blue-600, .bg-blue-600 *, button.bg-emerald-600 *, button.bg-\[\#2563EB\] * { color: #FFFFFF !important; }
   </style>
@@ -35,34 +38,34 @@
   <!-- HEADER UNPAM -->
   <div class="w-full bg-[#1888E8] text-white py-3 sm:py-3.5 px-4 sm:px-6 border-b border-[#1565C0]">
     <div class="max-w-md mx-auto flex items-center space-x-3 min-w-0">
-      <img src="/static/images/Logo_Unpam-removebg-preview.png" alt="Logo UNPAM" class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0 drop-shadow-xs">
+      <img src="/static/images/Logo_Unpam-removebg-preview.png" alt="Logo UNPAM" class="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0">
       <div class="min-w-0">
-        <h1 class="text-sm font-bold tracking-wide uppercase truncate text-white">Universitas Pamulang</h1>
+        <h1 class="text-sm font-semibold tracking-wide uppercase truncate text-white">Universitas Pamulang</h1>
         <p class="text-[11px] text-white font-medium leading-tight">Portal Presensi &amp; Verifikasi GPS + KTM Mahasiswa</p>
       </div>
     </div>
   </div>
 
   <!-- MAIN CARD CONTAINER -->
-  <div class="max-w-md w-full mx-auto p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 flex-1 flex flex-col justify-center">
+  <div class="max-w-md w-full mx-auto p-4 sm:p-6 space-y-4 flex-1 flex flex-col justify-center">
 
     <!-- MEETING SESSION INFO CARD -->
-    <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-xs space-y-2 text-black">
+    <div class="bg-white border border-[#DCE8F5] rounded-lg p-4 space-y-2 text-black">
       <div class="flex items-center justify-between gap-2">
-        <span id="sessionStatusBadge" class="text-[10px] bg-[#E3F2FD] text-[#1565C0] font-bold px-2.5 py-0.5 rounded-full border border-[#90CAF9] shrink-0">
+        <span id="sessionStatusBadge" class="text-[11px] bg-[#DCFCE7] text-[#15803D] font-semibold px-2.5 py-0.5 rounded-full border border-[#86EFAC] shrink-0">
           Sesi Aktif
         </span>
-        <span class="text-xs font-mono font-bold text-black truncate">__DATE__</span>
+        <span class="text-xs font-mono font-semibold text-black truncate">__DATE__</span>
       </div>
       <div class="min-w-0">
-        <h2 class="text-sm font-black text-black break-words">Pertemuan __MEETING_NO__: __TOPIC__</h2>
+        <h2 class="text-sm font-semibold text-black break-words">Pertemuan __MEETING_NO__: __TOPIC__</h2>
         <p class="text-xs text-black mt-0.5 break-words">__COURSE_NAME__ • Kelas __CLASS_CODE__</p>
       </div>
     </div>
 
     <!-- CLOSED SESSION NOTICE (Hidden when open) -->
-    <div id="closedSessionBanner" class="hidden bg-[#E3F2FD] border border-[#90CAF9] rounded-2xl p-4 text-xs text-black space-y-1">
-      <div id="closedBannerTitle" class="font-black text-sm text-black">Sesi Presensi Ditutup</div>
+    <div id="closedSessionBanner" class="hidden bg-white border border-[#DC2626] rounded-lg p-4 text-xs text-black space-y-1">
+      <div id="closedBannerTitle" class="font-semibold text-sm text-[#DC2626]">Sesi Presensi Ditutup</div>
       <p id="closedBannerDesc" class="leading-relaxed">Dosen belum membuka atau telah menutup sesi Pertemuan __MEETING_NO__. Minta dosen mengaktifkan sesi terlebih dahulu sebelum memverifikasi kehadiran.</p>
     </div>
 
@@ -436,7 +439,7 @@
     window.addEventListener("beforeunload", stopLiveKtmCamera);
     document.addEventListener("DOMContentLoaded", () => {
       if (!PORTAL_CFG.session_open) {
-        document.getElementById("sessionStatusBadge").className = "text-[10px] bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full border border-amber-300";
+        document.getElementById("sessionStatusBadge").className = "text-[11px] bg-[#FEE2E2] text-[#DC2626] font-semibold px-2.5 py-0.5 rounded-full border border-[#FCA5A5]";
         document.getElementById("sessionStatusBadge").textContent = "Sesi Ditutup";
         document.getElementById("closedSessionBanner").classList.remove("hidden");
         document.getElementById("formWrapper").classList.add("hidden");
